@@ -1,0 +1,201 @@
+route,profile,profile_title,entry,kind,code,title
+avatar,flat-avatar,Front-facing 2D Avatar,Essential,angle,af-neutral-front,Neutral Front
+avatar,flat-avatar,Front-facing 2D Avatar,Essential,detail,af-face-detail,Face Detail
+avatar,flat-avatar,Front-facing 2D Avatar,Standard,state,af-eyes-closed-front,Eyes Closed Front
+avatar,flat-avatar,Front-facing 2D Avatar,Standard,state,af-smiling-front,Smiling Front
+avatar,flat-avatar,Front-facing 2D Avatar,Master,state,af-speaking-front,Speaking Front
+avatar,flat-avatar,Front-facing 2D Avatar,Master,state,af-surprised-front,Surprised Front
+avatar,flat-avatar,Front-facing 2D Avatar,Master,detail,af-eye-design-detail,Eye Design Detail
+avatar,flat-avatar,Front-facing 2D Avatar,Master,detail,af-mouth-design-detail,Mouth Design Detail
+avatar,avatar-head,Turning Avatar Head,Essential,angle,ah-head-front,Head Front
+avatar,avatar-head,Turning Avatar Head,Essential,angle,ah-head-left-three-quarter,Head Left Three-Quarter
+avatar,avatar-head,Turning Avatar Head,Essential,angle,ah-head-left-profile,Head Left Profile
+avatar,avatar-head,Turning Avatar Head,Standard,angle,ah-head-right-three-quarter,Head Right Three-Quarter
+avatar,avatar-head,Turning Avatar Head,Standard,angle,ah-head-right-profile,Head Right Profile
+avatar,avatar-head,Turning Avatar Head,Standard,angle,ah-head-back,Head Back
+avatar,avatar-head,Turning Avatar Head,Master,angle,ah-head-left-rear-three-quarter,Head Left Rear Three-Quarter
+avatar,avatar-head,Turning Avatar Head,Master,angle,ah-head-right-rear-three-quarter,Head Right Rear Three-Quarter
+avatar,avatar-head,Turning Avatar Head,Master,angle,ah-head-top,Head Top
+avatar,avatar-head,Turning Avatar Head,Master,detail,ah-facial-feature-detail,Facial Feature Detail
+avatar,turnaround-avatar,Full Turnaround Avatar,Essential,angle,at-neutral-front,Neutral Front
+avatar,turnaround-avatar,Full Turnaround Avatar,Essential,angle,at-left-profile,Left Profile
+avatar,turnaround-avatar,Full Turnaround Avatar,Essential,angle,at-neutral-back,Neutral Back
+avatar,turnaround-avatar,Full Turnaround Avatar,Standard,angle,at-right-profile,Right Profile
+avatar,turnaround-avatar,Full Turnaround Avatar,Standard,angle,at-left-front-three-quarter,Left Front Three-Quarter
+avatar,turnaround-avatar,Full Turnaround Avatar,Standard,angle,at-right-front-three-quarter,Right Front Three-Quarter
+avatar,turnaround-avatar,Full Turnaround Avatar,Master,angle,at-left-rear-three-quarter,Left Rear Three-Quarter
+avatar,turnaround-avatar,Full Turnaround Avatar,Master,angle,at-right-rear-three-quarter,Right Rear Three-Quarter
+avatar,turnaround-avatar,Full Turnaround Avatar,Master,angle,at-top,Top
+avatar,turnaround-avatar,Full Turnaround Avatar,Master,angle,at-underside,Underside
+avatar,turnaround-avatar,Full Turnaround Avatar,Master,detail,at-defining-feature-detail,Defining Feature Detail
+object,one-sided-artwork,One-sided Artwork,Essential,angle,os-whole-front,Whole Front
+object,one-sided-artwork,One-sided Artwork,Essential,detail,os-main-motif-detail,Main Motif Detail
+object,one-sided-artwork,One-sided Artwork,Standard,detail,os-upper-field-detail,Upper Field Detail
+object,one-sided-artwork,One-sided Artwork,Standard,detail,os-lower-field-detail,Lower Field Detail
+object,one-sided-artwork,One-sided Artwork,Master,detail,os-left-boundary-detail,Left Boundary Detail
+object,one-sided-artwork,One-sided Artwork,Master,detail,os-right-boundary-detail,Right Boundary Detail
+object,one-sided-artwork,One-sided Artwork,Master,detail,os-surface-texture-detail,Surface Texture Detail
+object,two-sided-object,Two-sided Object,Essential,angle,of-front-face,Front Face
+object,two-sided-object,Two-sided Object,Essential,angle,of-reverse-face,Reverse Face
+object,two-sided-object,Two-sided Object,Standard,angle,of-edge-profile,Edge Profile
+object,two-sided-object,Two-sided Object,Standard,detail,of-front-surface-detail,Front Surface Detail
+object,two-sided-object,Two-sided Object,Master,detail,of-reverse-surface-detail,Reverse Surface Detail
+object,two-sided-object,Two-sided Object,Master,detail,of-upper-edge-detail,Upper Edge Detail
+object,two-sided-object,Two-sided Object,Master,detail,of-lower-edge-detail,Lower Edge Detail
+object,solid-object,Solid Object or Prop,Essential,angle,ov-front,Front
+object,solid-object,Solid Object or Prop,Essential,angle,ov-left-front-three-quarter,Left Front Three-Quarter
+object,solid-object,Solid Object or Prop,Essential,angle,ov-back,Back
+object,solid-object,Solid Object or Prop,Standard,angle,ov-left-side,Left Side
+object,solid-object,Solid Object or Prop,Standard,angle,ov-right-side,Right Side
+object,solid-object,Solid Object or Prop,Standard,detail,ov-surface-detail,Surface Detail
+object,solid-object,Solid Object or Prop,Master,angle,ov-top,Top
+object,solid-object,Solid Object or Prop,Master,angle,ov-base,Base
+object,solid-object,Solid Object or Prop,Master,angle,ov-right-rear-three-quarter,Right Rear Three-Quarter
+object,solid-object,Solid Object or Prop,Master,detail,ov-identifying-detail,Identifying Detail
+product,packaged-product,Packaged Product,Essential,angle,pk-pack-front,Pack Front
+product,packaged-product,Packaged Product,Essential,angle,pk-pack-front-three-quarter,Pack Front Three-Quarter
+product,packaged-product,Packaged Product,Essential,angle,pk-pack-back,Pack Back
+product,packaged-product,Packaged Product,Standard,angle,pk-pack-left,Pack Left
+product,packaged-product,Packaged Product,Standard,angle,pk-pack-right,Pack Right
+product,packaged-product,Packaged Product,Standard,detail,pk-information-panel-detail,Information Panel Detail
+product,packaged-product,Packaged Product,Master,angle,pk-pack-top,Pack Top
+product,packaged-product,Packaged Product,Master,angle,pk-pack-base,Pack Base
+product,packaged-product,Packaged Product,Master,detail,pk-opening-detail,Opening Detail
+product,device,Device or Tool,Essential,angle,dv-device-front,Device Front
+product,device,Device or Tool,Essential,angle,dv-device-back,Device Back
+product,device,Device or Tool,Essential,angle,dv-front-three-quarter,Front Three-Quarter
+product,device,Device or Tool,Standard,angle,dv-left-side,Left Side
+product,device,Device or Tool,Standard,angle,dv-right-side,Right Side
+product,device,Device or Tool,Standard,detail,dv-working-area-detail,Working Area Detail
+product,device,Device or Tool,Master,angle,dv-top,Top
+product,device,Device or Tool,Master,angle,dv-base,Base
+product,device,Device or Tool,Master,angle,dv-rear-three-quarter,Rear Three-Quarter
+product,device,Device or Tool,Master,detail,dv-construction-detail,Construction Detail
+product,garment,Garment,Essential,angle,ga-garment-front,Garment Front
+product,garment,Garment,Essential,angle,ga-garment-back,Garment Back
+product,garment,Garment,Essential,detail,ga-fabric-face-detail,Fabric Face Detail
+product,garment,Garment,Standard,angle,ga-left-side,Left Side
+product,garment,Garment,Standard,angle,ga-right-side,Right Side
+product,garment,Garment,Standard,angle,ga-front-three-quarter,Front Three-Quarter
+product,garment,Garment,Master,angle,ga-inside-front,Inside Front
+product,garment,Garment,Master,angle,ga-inside-back,Inside Back
+product,garment,Garment,Master,detail,ga-edge-finish-detail,Edge Finish Detail
+product,garment,Garment,Master,angle,ga-rear-three-quarter,Rear Three-Quarter
+product,bag,Bag,Essential,angle,bg-bag-front,Bag Front
+product,bag,Bag,Essential,angle,bg-side-profile,Side Profile
+product,bag,Bag,Essential,state,bg-open-interior,Open Interior
+product,bag,Bag,Standard,angle,bg-bag-back,Bag Back
+product,bag,Bag,Standard,angle,bg-opposite-side,Opposite Side
+product,bag,Bag,Standard,angle,bg-front-three-quarter,Front Three-Quarter
+product,bag,Bag,Master,angle,bg-bag-base,Bag Base
+product,bag,Bag,Master,angle,bg-top-exterior,Top Exterior
+product,bag,Bag,Master,detail,bg-opening-edge-detail,Opening Edge Detail
+product,bag,Bag,Master,detail,bg-interior-base-detail,Interior Base Detail
+product,shoe,Shoe,Essential,angle,sh-outer-side,Outer Side
+product,shoe,Shoe,Essential,angle,sh-inner-side,Inner Side
+product,shoe,Shoe,Essential,angle,sh-top,Top
+product,shoe,Shoe,Standard,angle,sh-toe-front,Toe Front
+product,shoe,Shoe,Standard,angle,sh-heel-back,Heel Back
+product,shoe,Shoe,Standard,angle,sh-outsole,Outsole
+product,shoe,Shoe,Master,angle,sh-outer-front-three-quarter,Outer Front Three-Quarter
+product,shoe,Shoe,Master,angle,sh-inner-rear-three-quarter,Inner Rear Three-Quarter
+product,shoe,Shoe,Master,detail,sh-upper-detail,Upper Detail
+product,shoe,Shoe,Master,detail,sh-tread-detail,Tread Detail
+product,furniture,Furniture,Essential,angle,fu-furniture-front,Furniture Front
+product,furniture,Furniture,Essential,angle,fu-left-side,Left Side
+product,furniture,Furniture,Essential,angle,fu-front-three-quarter,Front Three-Quarter
+product,furniture,Furniture,Standard,angle,fu-furniture-back,Furniture Back
+product,furniture,Furniture,Standard,angle,fu-right-side,Right Side
+product,furniture,Furniture,Standard,angle,fu-top,Top
+product,furniture,Furniture,Master,angle,fu-underside,Underside
+product,furniture,Furniture,Master,angle,fu-rear-three-quarter,Rear Three-Quarter
+product,furniture,Furniture,Master,detail,fu-support-contact-detail,Support Contact Detail
+product,furniture,Furniture,Master,detail,fu-surface-finish-detail,Surface Finish Detail
+jewelry,set-ring,Stone-set Ring,Essential,angle,rs-face-up,Face Up
+jewelry,set-ring,Stone-set Ring,Essential,angle,rs-setting-side-profile,Setting Side Profile
+jewelry,set-ring,Stone-set Ring,Essential,angle,rs-gallery-underside,Gallery Underside
+jewelry,set-ring,Stone-set Ring,Standard,angle,rs-left-shoulder,Left Shoulder
+jewelry,set-ring,Stone-set Ring,Standard,angle,rs-right-shoulder,Right Shoulder
+jewelry,set-ring,Stone-set Ring,Standard,detail,rs-inner-shank,Inner Shank
+jewelry,set-ring,Stone-set Ring,Master,angle,rs-upper-three-quarter,Upper Three-Quarter
+jewelry,set-ring,Stone-set Ring,Master,detail,rs-setting-contact-detail,Setting Contact Detail
+jewelry,set-ring,Stone-set Ring,Master,detail,rs-stone-face-detail,Stone Face Detail
+jewelry,set-ring,Stone-set Ring,Master,detail,rs-lower-shank-detail,Lower Shank Detail
+jewelry,plain-band,Plain Band,Essential,angle,rbn-band-face,Band Face
+jewelry,plain-band,Plain Band,Essential,angle,rbn-side-profile,Side Profile
+jewelry,plain-band,Plain Band,Essential,angle,rbn-inner-band,Inner Band
+jewelry,plain-band,Plain Band,Standard,angle,rbn-left-three-quarter,Left Three-Quarter
+jewelry,plain-band,Plain Band,Standard,angle,rbn-right-three-quarter,Right Three-Quarter
+jewelry,plain-band,Plain Band,Master,angle,rbn-opposite-outer-face,Opposite Outer Face
+jewelry,plain-band,Plain Band,Master,detail,rbn-edge-profile-detail,Edge Profile Detail
+jewelry,plain-band,Plain Band,Master,detail,rbn-inner-finish-detail,Inner Finish Detail
+jewelry,faceted-gem,Loose Faceted Gem,Essential,angle,gm-face-up,Face Up
+jewelry,faceted-gem,Loose Faceted Gem,Essential,angle,gm-side-profile,Side Profile
+jewelry,faceted-gem,Loose Faceted Gem,Essential,angle,gm-pavilion-up,Pavilion Up
+jewelry,faceted-gem,Loose Faceted Gem,Standard,angle,gm-crown-oblique,Crown Oblique
+jewelry,faceted-gem,Loose Faceted Gem,Standard,angle,gm-pavilion-oblique,Pavilion Oblique
+jewelry,faceted-gem,Loose Faceted Gem,Master,detail,gm-girdle-detail,Girdle Detail
+jewelry,faceted-gem,Loose Faceted Gem,Master,detail,gm-crown-facet-detail,Crown Facet Detail
+jewelry,faceted-gem,Loose Faceted Gem,Master,detail,gm-pavilion-facet-detail,Pavilion Facet Detail
+jewelry,cabochon,Loose Cabochon,Essential,angle,cb-dome-face-up,Dome Face Up
+jewelry,cabochon,Loose Cabochon,Essential,angle,cb-dome-side-profile,Dome Side Profile
+jewelry,cabochon,Loose Cabochon,Essential,angle,cb-backing-face,Backing Face
+jewelry,cabochon,Loose Cabochon,Standard,angle,cb-long-axis-profile,Long Axis Profile
+jewelry,cabochon,Loose Cabochon,Standard,angle,cb-dome-oblique,Dome Oblique
+jewelry,cabochon,Loose Cabochon,Master,detail,cb-dome-surface-detail,Dome Surface Detail
+jewelry,cabochon,Loose Cabochon,Master,detail,cb-base-edge-detail,Base Edge Detail
+jewelry,cabochon,Loose Cabochon,Master,detail,cb-backing-surface-detail,Backing Surface Detail
+jewelry,earring,Earring,Essential,angle,er-whole-front,Whole Front
+jewelry,earring,Earring,Essential,angle,er-reference-side,Reference Side
+jewelry,earring,Earring,Essential,detail,er-attachment-back,Attachment Back
+jewelry,earring,Earring,Standard,angle,er-reference-back,Reference Back
+jewelry,earring,Earring,Standard,detail,er-attachment-detail,Attachment Detail
+jewelry,earring,Earring,Standard,angle,er-front-three-quarter,Front Three-Quarter
+jewelry,earring,Earring,Master,angle,er-opposite-side,Opposite Side
+jewelry,earring,Earring,Master,angle,er-rear-three-quarter,Rear Three-Quarter
+jewelry,earring,Earring,Master,detail,er-face-detail,Face Detail
+jewelry,earring,Earring,Master,detail,er-lower-edge-detail,Lower Edge Detail
+jewelry,pendant,Pendant Only,Essential,angle,pd-pendant-front,Pendant Front
+jewelry,pendant,Pendant Only,Essential,angle,pd-pendant-back,Pendant Back
+jewelry,pendant,Pendant Only,Essential,angle,pd-left-edge,Left Edge
+jewelry,pendant,Pendant Only,Standard,angle,pd-front-three-quarter,Front Three-Quarter
+jewelry,pendant,Pendant Only,Standard,detail,pd-suspension-detail,Suspension Detail
+jewelry,pendant,Pendant Only,Master,angle,pd-right-edge,Right Edge
+jewelry,pendant,Pendant Only,Master,angle,pd-rear-three-quarter,Rear Three-Quarter
+jewelry,pendant,Pendant Only,Master,detail,pd-face-detail,Face Detail
+jewelry,pendant,Pendant Only,Master,detail,pd-lower-edge-detail,Lower Edge Detail
+jewelry,necklace,Necklace or Chain,Essential,angle,nk-whole-front,Whole Front
+jewelry,necklace,Necklace or Chain,Essential,angle,nk-whole-reverse,Whole Reverse
+jewelry,necklace,Necklace or Chain,Essential,detail,nk-strand-detail,Strand Detail
+jewelry,necklace,Necklace or Chain,Standard,angle,nk-whole-oblique,Whole Oblique
+jewelry,necklace,Necklace or Chain,Standard,detail,nk-back-neck-section,Back Neck Section
+jewelry,necklace,Necklace or Chain,Master,detail,nk-center-front-detail,Center Front Detail
+jewelry,necklace,Necklace or Chain,Master,detail,nk-center-reverse-detail,Center Reverse Detail
+jewelry,necklace,Necklace or Chain,Master,detail,nk-back-neck-detail,Back Neck Detail
+jewelry,bracelet,Bracelet or Bangle,Essential,angle,br-whole-front,Whole Front
+jewelry,bracelet,Bracelet or Bangle,Essential,angle,br-side-profile,Side Profile
+jewelry,bracelet,Bracelet or Bangle,Essential,angle,br-inside-surface,Inside Surface
+jewelry,bracelet,Bracelet or Bangle,Standard,angle,br-whole-back,Whole Back
+jewelry,bracelet,Bracelet or Bangle,Standard,detail,br-outer-surface-detail,Outer Surface Detail
+jewelry,bracelet,Bracelet or Bangle,Master,angle,br-top-oblique,Top Oblique
+jewelry,bracelet,Bracelet or Bangle,Master,angle,br-opposite-side,Opposite Side
+jewelry,bracelet,Bracelet or Bangle,Master,detail,br-inner-surface-detail,Inner Surface Detail
+jewelry,brooch,Hinged-pin Brooch,Essential,angle,bc-brooch-front,Brooch Front
+jewelry,brooch,Hinged-pin Brooch,Essential,state,bc-pin-back-closed,Pin Back Closed
+jewelry,brooch,Hinged-pin Brooch,Essential,angle,bc-edge-profile,Edge Profile
+jewelry,brooch,Hinged-pin Brooch,Standard,state,bc-pin-back-open,Pin Back Open
+jewelry,brooch,Hinged-pin Brooch,Standard,angle,bc-front-three-quarter,Front Three-Quarter
+jewelry,brooch,Hinged-pin Brooch,Standard,detail,bc-catch-detail,Catch Detail
+jewelry,brooch,Hinged-pin Brooch,Master,detail,bc-hinge-detail,Hinge Detail
+jewelry,brooch,Hinged-pin Brooch,Master,detail,bc-pin-tip-detail,Pin Tip Detail
+jewelry,brooch,Hinged-pin Brooch,Master,detail,bc-face-detail,Face Detail
+jewelry,watch,Wristwatch,Essential,angle,wt-dial-front,Dial Front
+jewelry,watch,Wristwatch,Essential,angle,wt-case-back,Case Back
+jewelry,watch,Wristwatch,Essential,angle,wt-reference-case-side,Reference Case Side
+jewelry,watch,Wristwatch,Standard,angle,wt-opposite-case-side,Opposite Case Side
+jewelry,watch,Wristwatch,Standard,angle,wt-whole-wristwatch,Whole Wristwatch
+jewelry,watch,Wristwatch,Standard,angle,wt-dial-three-quarter,Dial Three-Quarter
+jewelry,watch,Wristwatch,Master,detail,wt-upper-band-attachment,Upper Band Attachment
+jewelry,watch,Wristwatch,Master,detail,wt-lower-band-attachment,Lower Band Attachment
+jewelry,watch,Wristwatch,Master,detail,wt-dial-detail,Dial Detail
+jewelry,watch,Wristwatch,Master,angle,wt-band-inside,Band Inside

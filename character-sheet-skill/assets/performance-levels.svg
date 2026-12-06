@@ -1,0 +1,89 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" width="1680" height="970" viewBox="0 0 1680 970">
+  <title>Human performance and wardrobe coverage by level</title>
+  <desc>Each higher tier retains the preceding views. The columns list the additions once, grouped by their use.</desc>
+  <rect x="0" y="0" width="1680" height="970" fill="#FAFBF9" />
+  <text x="42" y="66" font-family="Arial, Helvetica, sans-serif" font-size="48" fill="#1D3330" font-weight="bold">Human performance and wardrobe</text>
+  <text x="44" y="109" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#1D3330">Each level includes the preceding views. Check the marked details against the initial photographs.</text>
+  <g data-level="Essential" data-count="8" data-core="7" data-conditional="1">
+    <rect x="42" y="153" width="516" height="686" fill="#EFF3F0" />
+    <rect x="42" y="153" width="516" height="85" fill="#224C45" />
+    <text x="60" y="191" font-family="Arial, Helvetica, sans-serif" font-size="31" fill="white" font-weight="bold">Essential</text>
+    <text x="61" y="221" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#E1EEEA">7 core views   /   1 appearance detail</text>
+    <text x="60" y="283" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#245D54" font-weight="bold">Full Body Turnaround</text>
+    <rect x="60" y="289" width="480" height="1" fill="#B2C4BC" />
+    <text x="60" y="311" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="rb-standing-front" data-role="core">Standing Front</text>
+    <text x="60" y="339" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="rb-standing-left-profile" data-role="core">Standing Left Profile</text>
+    <text x="60" y="367" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="rb-standing-back" data-role="core">Standing Back</text>
+    <text x="60" y="404" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#245D54" font-weight="bold">Expression Sheet</text>
+    <rect x="60" y="410" width="480" height="1" fill="#B2C4BC" />
+    <text x="60" y="432" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="rb-face-front" data-role="core">Face Front (neutral)</text>
+    <text x="60" y="460" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="hp-expression-happy" data-role="core">Happy Expression</text>
+    <text x="60" y="497" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#245D54" font-weight="bold">Pose Sheet</text>
+    <rect x="60" y="503" width="480" height="1" fill="#B2C4BC" />
+    <text x="60" y="525" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="hp-pose-relaxed" data-role="core">Relaxed Weight Shift</text>
+    <text x="60" y="562" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#245D54" font-weight="bold">Hand Gestures</text>
+    <rect x="60" y="568" width="480" height="1" fill="#B2C4BC" />
+    <text x="60" y="590" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="hp-hand-open" data-role="core">Open Hand</text>
+    <text x="60" y="627" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#245D54" font-weight="bold">Wardrobe and Accessories</text>
+    <rect x="60" y="633" width="480" height="1" fill="#B2C4BC" />
+    <text x="60" y="655" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="hp-upper-fabric" data-role="appearance detail">Upper Garment Fabric (if applicable)</text>
+  </g>
+  <g data-level="Standard" data-count="19" data-core="16" data-conditional="3">
+    <rect x="582" y="153" width="516" height="686" fill="#EFF3F0" />
+    <rect x="582" y="153" width="516" height="85" fill="#224C45" />
+    <text x="600" y="191" font-family="Arial, Helvetica, sans-serif" font-size="31" fill="white" font-weight="bold">Standard</text>
+    <text x="601" y="221" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#E1EEEA">16 core views   /   3 appearance details</text>
+    <text x="600" y="283" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#245D54" font-weight="bold">Full Body Turnaround</text>
+    <rect x="600" y="289" width="480" height="1" fill="#B2C4BC" />
+    <text x="600" y="311" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="rb-standing-right-profile" data-role="core">Standing Right Profile</text>
+    <text x="600" y="339" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="rb-standing-left-front-three-quarter" data-role="core">Standing Left Front Three-Quarter</text>
+    <text x="600" y="367" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="rb-standing-right-front-three-quarter" data-role="core">Standing Right Front Three-Quarter</text>
+    <text x="600" y="404" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#245D54" font-weight="bold">Expression Sheet</text>
+    <rect x="600" y="410" width="480" height="1" fill="#B2C4BC" />
+    <text x="600" y="432" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="hp-expression-angry" data-role="core">Angry Expression</text>
+    <text x="600" y="460" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="hp-expression-sad" data-role="core">Sad Expression</text>
+    <text x="600" y="488" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="hp-expression-surprised" data-role="core">Surprised Expression</text>
+    <text x="600" y="525" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#245D54" font-weight="bold">Head Details</text>
+    <rect x="600" y="531" width="480" height="1" fill="#B2C4BC" />
+    <text x="600" y="553" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="hp-face-left-front-three-quarter" data-role="core">Face Left Front Three-Quarter</text>
+    <text x="600" y="581" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="hp-hair-detail" data-role="appearance detail">Hair or Head Covering Detail (if applicable)</text>
+    <text x="600" y="618" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#245D54" font-weight="bold">Pose Sheet</text>
+    <rect x="600" y="624" width="480" height="1" fill="#B2C4BC" />
+    <text x="600" y="646" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="hp-pose-ready" data-role="core">Action-ready Stance</text>
+    <text x="600" y="683" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#245D54" font-weight="bold">Hand Gestures</text>
+    <rect x="600" y="689" width="480" height="1" fill="#B2C4BC" />
+    <text x="600" y="711" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="hp-hand-pointing" data-role="core">Pointing Hand</text>
+    <text x="600" y="748" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#245D54" font-weight="bold">Wardrobe and Accessories</text>
+    <rect x="600" y="754" width="480" height="1" fill="#B2C4BC" />
+    <text x="600" y="776" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="hp-lower-fabric" data-role="appearance detail">Lower Garment Fabric (if applicable)</text>
+  </g>
+  <g data-level="Master" data-count="28" data-core="23" data-conditional="5">
+    <rect x="1122" y="153" width="516" height="686" fill="#EFF3F0" />
+    <rect x="1122" y="153" width="516" height="85" fill="#224C45" />
+    <text x="1140" y="191" font-family="Arial, Helvetica, sans-serif" font-size="31" fill="white" font-weight="bold">Master</text>
+    <text x="1141" y="221" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#E1EEEA">23 core views   /   5 appearance details</text>
+    <text x="1140" y="283" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#245D54" font-weight="bold">Full Body Turnaround</text>
+    <rect x="1140" y="289" width="480" height="1" fill="#B2C4BC" />
+    <text x="1140" y="311" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="rb-standing-left-rear-three-quarter" data-role="core">Standing Left Rear Three-Quarter</text>
+    <text x="1140" y="339" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="rb-standing-right-rear-three-quarter" data-role="core">Standing Right Rear Three-Quarter</text>
+    <text x="1140" y="376" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#245D54" font-weight="bold">Head Details</text>
+    <rect x="1140" y="382" width="480" height="1" fill="#B2C4BC" />
+    <text x="1140" y="404" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="rb-face-left-profile" data-role="core">Face Left Profile</text>
+    <text x="1140" y="432" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="rb-face-right-profile" data-role="core">Face Right Profile</text>
+    <text x="1140" y="469" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#245D54" font-weight="bold">Pose Sheet</text>
+    <rect x="1140" y="475" width="480" height="1" fill="#B2C4BC" />
+    <text x="1140" y="497" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="hp-pose-signature" data-role="core">Agreed Character Pose</text>
+    <text x="1140" y="534" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#245D54" font-weight="bold">Hand Gestures</text>
+    <rect x="1140" y="540" width="480" height="1" fill="#B2C4BC" />
+    <text x="1140" y="562" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="hp-hand-gripping" data-role="core">Gripping Hand</text>
+    <text x="1140" y="590" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="hp-hand-expressive" data-role="core">Agreed Expressive Gesture</text>
+    <text x="1140" y="627" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#245D54" font-weight="bold">Wardrobe and Accessories</text>
+    <rect x="1140" y="633" width="480" height="1" fill="#B2C4BC" />
+    <text x="1140" y="655" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="hp-footwear-detail" data-role="appearance detail">Footwear Detail (if applicable)</text>
+    <text x="1140" y="683" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1D3330" data-view="hp-garment-fit" data-role="appearance detail">Garment Fit (if applicable)</text>
+  </g>
+  <rect x="42" y="865" width="1596" height="1" fill="#AABDB5" />
+  <text x="42" y="905" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#1D3330" font-weight="bold">Details from this subject</text>
+  <text x="42" y="940" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#1D3330">Name the actual garment or covering. Add nails, jewelry or other visible details when needed for this look.</text>
+</svg>

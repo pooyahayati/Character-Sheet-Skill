@@ -1,0 +1,4 @@
+interface:
+  display_name: "Character and Product Reference Sheets"
+  short_description: "Build sectioned sheets and verified gray-background views"
+  default_prompt: "Use $character-sheet-skill to choose my subject and level, agree on the gray background and references, and prepare a sectioned English sheet with verified individual views."

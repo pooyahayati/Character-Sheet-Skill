@@ -1,0 +1,30 @@
+profile,entry,kind,code,title,section,performance_use
+performance,Essential,state,hp-expression-happy,Happy Expression,Expression Sheet,
+performance,Essential,state,hp-pose-relaxed,Relaxed Weight Shift,Pose Sheet,
+performance,Essential,detail,hp-hand-open,Open Hand,Hand Gestures,
+performance,Essential,detail,hp-upper-fabric,Upper Garment Fabric,Wardrobe and Accessories,conditional
+performance,Standard,state,hp-expression-angry,Angry Expression,Expression Sheet,
+performance,Standard,state,hp-expression-sad,Sad Expression,Expression Sheet,
+performance,Standard,state,hp-expression-surprised,Surprised Expression,Expression Sheet,
+performance,Standard,detail,hp-face-left-front-three-quarter,Face Left Front Three-Quarter,Head Details,
+performance,Standard,state,hp-micro-slight-smile,Slight Smile,Micro-expressions,on-request
+performance,Standard,state,hp-micro-squint,Eye Squint,Micro-expressions,on-request
+performance,Standard,state,hp-pose-ready,Action-ready Stance,Pose Sheet,
+performance,Standard,detail,hp-hand-pointing,Pointing Hand,Hand Gestures,
+performance,Standard,detail,hp-lower-fabric,Lower Garment Fabric,Wardrobe and Accessories,conditional
+performance,Standard,detail,hp-hair-detail,Hair or Head Covering Detail,Head Details,conditional
+performance,Master,state,hp-expression-determined,Determined Expression,Expression Sheet,on-request
+performance,Master,state,hp-micro-lips-pressed,Lips Pressed,Micro-expressions,on-request
+performance,Master,state,hp-micro-brow-knit,Brows Drawn Together,Micro-expressions,on-request
+performance,Master,state,hp-micro-inner-brow-raise,Inner Brows Raised,Micro-expressions,on-request
+performance,Master,state,hp-micro-one-brow-lift,One Eyebrow Raised,Micro-expressions,on-request
+performance,Master,state,hp-micro-mouth-corner,One Mouth Corner Raised,Micro-expressions,on-request
+performance,Master,state,hp-micro-lips-parted,Lips Slightly Parted,Micro-expressions,on-request
+performance,Master,detail,hp-ear-detail,Visible Ear Detail,Head Details,on-request
+performance,Master,detail,hp-jaw-neck-detail,Jawline and Neck,Head Details,on-request
+performance,Master,state,hp-pose-signature,Agreed Character Pose,Pose Sheet,
+performance,Master,detail,hp-hand-gripping,Gripping Hand,Hand Gestures,
+performance,Master,detail,hp-hand-expressive,Agreed Expressive Gesture,Hand Gestures,
+performance,Master,detail,hp-footwear-detail,Footwear Detail,Wardrobe and Accessories,conditional
+performance,Master,detail,hp-garment-fit,Garment Fit,Wardrobe and Accessories,conditional
+performance,Master,detail,hp-garment-seam,Garment Seam Detail,Wardrobe and Accessories,on-request
