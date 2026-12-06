@@ -1,0 +1,31 @@
+scope,option,entry,kind,code,title,instance
+person,wearable,Essential,detail,add-wearable-detail,Wearable Detail,required
+person,nails,Essential,detail,add-nail-detail,Nail Appearance Detail,optional
+person,garment,Essential,detail,add-garment-detail,Garment Detail,required
+avatar,seated,Essential,state,add-seated-side,Seated Side,never
+avatar,grip,Essential,detail,add-grip-contact-detail,Grip Contact Detail,optional
+avatar,face-design,Essential,detail,add-face-design-detail,Face Design Detail,optional
+avatar,antenna,Essential,detail,add-antenna-attachment-detail,Antenna Attachment Detail,optional
+avatar,arm-joint,Essential,detail,add-arm-joint-detail,Arm Joint Detail,optional
+avatar,leg-joint,Essential,detail,add-leg-joint-detail,Leg Joint Detail,optional
+avatar,accessory,Essential,detail,add-accessory-attachment-detail,Accessory Attachment Detail,optional
+avatar,mouth-shape,Essential,state,add-mouth-shape,Mouth Shape,required
+object,condition,Essential,detail,add-condition-detail,Condition Detail,optional
+object,maker-mark,Essential,detail,add-maker-mark-detail,Maker Mark Detail,optional
+product,mechanism,Essential,state,add-mechanism-open,Mechanism Open,optional
+product,mechanism,Essential,state,add-mechanism-closed,Mechanism Closed,optional
+product,ports,Essential,detail,add-port-panel-detail,Port Panel Detail,optional
+product,controls,Essential,detail,add-control-panel-detail,Control Panel Detail,optional
+product,contents,Essential,state,add-contents-layout,Contents Layout,never
+product,label,Essential,detail,add-label-artwork-detail,Label Artwork Detail,optional
+product,seal,Essential,detail,add-seal-detail,Seal Detail,optional
+jewelry,clasp,Essential,state,add-clasp-closed,Clasp Closed,never
+jewelry,clasp,Standard,state,add-clasp-open,Clasp Open,never
+jewelry,clasp,Master,detail,add-clasp-attachment-detail,Clasp Attachment Detail,never
+jewelry,clasp-hinge,Master,detail,add-clasp-hinge-detail,Clasp Hinge Detail,never
+necklace,attached-pendant,Essential,angle,add-attached-pendant-front,Attached Pendant Front,never
+necklace,attached-pendant,Standard,angle,add-attached-pendant-back,Attached Pendant Back,never
+necklace,attached-pendant,Standard,detail,add-attached-pendant-connection,Attached Pendant Connection,never
+necklace,attached-pendant,Master,angle,add-attached-pendant-edge,Attached Pendant Edge,never
+earring|shoe,asymmetric-pair,Essential,angle,add-pair-front,Pair Front,never
+object|product|jewelry,scale,Essential,angle,add-measured-scale-view,Measured Scale View,never
