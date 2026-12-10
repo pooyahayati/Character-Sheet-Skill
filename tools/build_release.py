@@ -15,12 +15,15 @@ def build(ref, output):
     commit = subprocess.check_output(
         ["git", "rev-parse", "--verify", "--end-of-options", ref + "^{commit}"],
         cwd=ROOT, text=True).strip()
-    tree = subprocess.check_output(
-        ["git", "archive", "--format=zip", commit, "--", SKILL, "LICENSE"], cwd=ROOT)
-    with zipfile.ZipFile(io.BytesIO(tree)) as source:
-        files = {name: source.read(name) for name in source.namelist() if not name.endswith("/")}
+    paths = subprocess.check_output(
+        ["git", "ls-tree", "-r", "-z", "--name-only", commit, "--", SKILL, "LICENSE"], cwd=ROOT)
+    files = {}
+    for raw_path in paths.split(b"\0"):
+        if raw_path:
+            name = raw_path.decode("utf-8")
+            files[name] = subprocess.check_output(["git", "cat-file", "blob", f"{commit}:{name}"], cwd=ROOT)
     files[SKILL + "/LICENSE"] = files.pop("LICENSE")
-    frontmatter = files[SKILL + "/SKILL.md"].decode("utf-8").split("---", 2)[1]
+    frontmatter = files[SKILL + "/SKILL.md"].decode("utf-8").split("---", 2)[1].replace("\r\n", "\n")
     match = re.search(r'^  version: "(\d+\.\d+\.\d+)"$', frontmatter, flags=re.MULTILINE)
     if not match:
         raise ValueError("The committed skill metadata needs a three-part version")
