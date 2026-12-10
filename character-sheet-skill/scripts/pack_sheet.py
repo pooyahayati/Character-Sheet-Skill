@@ -103,7 +103,7 @@ def bespoke_catalog(plan):
 def check_appearance_details(plan, expected, available):
     """Resolve the actual appearance of this sitting before counting conditional details."""
     records = plan.get("appearance_details")
-    current = plan["route"] == "person" and plan["presentation"].get("layout_version") == 2
+    current = plan["route"] == "person" and plan["presentation"].get("layout_version") in (2, 3)
     if records is None and not current:
         return set()
     need(plan["route"] == "person", "Use appearance details on a human plan")

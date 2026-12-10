@@ -17,7 +17,7 @@ class AppearanceTests(unittest.TestCase):
         self.path = create_human_job(self.root, "performance", "Master",
                                      ["nails:left-hand", "wearable:left-ear-hoop", "garment:outer-wrap"])
         self.plan = tool.read_json(self.path)
-        self.plan["presentation"].update(layout="landscape", layout_version=2)
+        self.plan["presentation"].update(layout="landscape", layout_version=3)
         self.plan["credit"] = "Example source credit for this synthetic fixture."
         self.records = self.plan["appearance_details"] = {}
         self.names = {

@@ -36,7 +36,7 @@ Set `direction` on each generated, rendered or artist-reconstructed human view. 
 
 ### Gray background, sections and palette
 
-On new plans set `presentation.layout` to `landscape` and `presentation.layout_version` to `2`. Earlier layouts retain their reviewed composition. The current layout assigns about 26.8% of the inner page to the specifications and palette and fills the picture area down to the bottom margin. The overview, public credit and file mapping are embedded in SVG metadata. Copy that metadata into a standalone raster export. Each panel keeps its title and exact filename. Use `presentation.captions` for short English labels. For a conditional appearance view, use its agreed subject-specific title consistently. See the [appearance decision fields](appearance-details.md#plan-fields).
+On new plans set `presentation.layout` to `landscape` and `presentation.layout_version` to `3`. Preserve the layout version on an existing reviewed proof. Version 3 fits the actual image proportions when choosing rows for objects, jewelry, products and avatars. It gives long specification labels enough room and retains the human performance section order. The specifications and palette occupy about 26.8% of the inner width. The overview, public credit and file mapping are embedded in SVG metadata. Copy that metadata into a standalone raster export. Each panel keeps its title and exact filename. Use `presentation.captions` for short English labels. For a conditional appearance view, use its agreed subject-specific title consistently. See the [appearance decision fields](appearance-details.md#plan-fields).
 
 The table can be composed directly from the recorded specifications. For editorial control, supply `presentation.specification_groups` as a list of groups, each with a public English `basis` and a list of `rows`. Each row contains an English `label`, an accurate human-readable `value`, and the corresponding specification IDs in `fields`. Map every non-pixel field exactly once, including agreed omissions. Compare the public wording against the approved record. Pixel specifications are shown from the actual masters.
 
@@ -48,7 +48,7 @@ Follow the [presentation guide](presentation.md). For an existing working plan a
 {
   "presentation": {
     "layout": "landscape",
-    "layout_version": 2,
+    "layout_version": 3,
     "background": "#D6D6D6",
     "reply": "Fictional studio order approves light neutral gray.",
     "overview": "This device has a front grille and one amber dial.",

@@ -72,7 +72,7 @@ class RouteTests(unittest.TestCase):
             for tier in tool.LEVEL_NAMES.values():
                 with self.subTest(profile=profile, tier=tier):
                     plan = route_plan(self.root, profile, tier)
-                    plan["presentation"].update(layout="landscape", layout_version=2)
+                    plan["presentation"].update(layout="landscape", layout_version=3)
                     self.assertLess(prior, set(plan["approved_views"]))
                     prior = set(plan["approved_views"])
                     proof = self.prepare(plan)
@@ -94,6 +94,25 @@ class RouteTests(unittest.TestCase):
                             self.assertEqual(hashlib.sha256(archive.read(r["file"])).hexdigest(), r["sha256"])
                     count += 1
         self.assertEqual(count, 66)
+
+    def test_sparse_landscape_uses_space_and_preserves_every_master(self):
+        plan = route_plan(self.root, "faceted-gem", "Master")
+        boards = []
+        for version in (2, 3):
+            plan["presentation"].update(layout="landscape", layout_version=version)
+            proof = self.prepare(plan)
+            boards.append(ET.parse(next(proof.parent.glob("*.svg"))))
+        old, new = boards
+        def display_widths(board):
+            return {n.get("data-view"): min(float(n.get("width")), float(n.get("height"))*64/80)
+                    for n in board.findall(".//{*}image")}
+        before, after = display_widths(old), display_widths(new)
+        self.assertEqual(set(before), set(after))
+        self.assertGreater(min(after.values()), min(before.values()) * 1.15)
+        self.assertEqual({n.get("data-view"): n.get("href") for n in old.findall(".//{*}image")},
+                         {n.get("data-view"): n.get("href") for n in new.findall(".//{*}image")})
+        spec = new.find(".//{*}g[@data-panel='specifications']")
+        self.assertIn("Construction", [n.text for n in spec.findall("{*}text")])
 
     def test_route_fields_and_design_decision_cannot_be_guessed(self):
         for profile in ("flat-avatar", "solid-object", "bag", "pendant"):

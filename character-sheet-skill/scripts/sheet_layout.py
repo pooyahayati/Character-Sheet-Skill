@@ -93,7 +93,7 @@ def validate_presentation(plan, english, words):
         need(style["layout"] in {"landscape", "sectioned"}, "Choose a supported sheet layout")
     if "layout_version" in style:
         need(style.get("layout") == "landscape" and type(style["layout_version"]) is int
-             and style["layout_version"] in {1, 2}, "Choose a supported landscape layout version")
+             and style["layout_version"] in {1, 2, 3}, "Choose a supported landscape layout version")
     captions = style.get("captions", {})
     need(isinstance(captions, dict) and captions.keys() <= set(plan["approved_views"]), "Link short captions to approved views")
     for code, label in captions.items():
