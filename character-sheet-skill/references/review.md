@@ -26,6 +26,8 @@ Read the exported landscape proof once at a typical desktop width (about 1280 pi
 
 ## Owner approval and extraction
 
+When the owner identifies a problem, record the proof revision, view code, observed defect, applicable reference and requested correction. Reopen unaffected decisions only when the correction changes them. A side-label change may also affect a neighboring angle, a specification, or a filename. Rebuild the proof and show the revised version with those changes identified. Keep a route awaiting review while its owner is still evaluating it. Approval of a human layout example is independent of acceptance of an avatar, jewelry, object or product proof.
+
 Present the same proof that was visually checked. Record the owner's actual approval and request for delivery against that exact snapshot. An earlier instruction to deliver after approval supplies the delivery request when the owner approves the proof. “The levels look good” approves a plan only. If the owner has requested neither delivery nor a package, retain the approved proof until requested.
 
 After packaging, extract to a fresh folder and open the extracted sheet and each image. Check membership, actual filenames, codes, captions, dimensions, image orientation, and visible agreement with each panel. Use the manifest to verify fingerprints. A new approved version is required for substantive changes after sign-off.

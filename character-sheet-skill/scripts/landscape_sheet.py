@@ -117,7 +117,8 @@ def band_groups(section_order, rows, performance):
     return result
 
 
-def view_block(svg, plan, items, name, x, y, width, shared_name, images, mixed_evidence, photo_scale=None):
+def view_block(svg, plan, items, name, x, y, width, shared_name, images, mixed_evidence,
+               photo_scale=None, min_tile=119):
     section = element(svg, "g", **{"data-section-heading": name})
     label(section, x, y+23, name, 23, bold=True)
     sizes = {tuple(r["pixels"]) for r in items}
@@ -136,7 +137,7 @@ def view_block(svg, plan, items, name, x, y, width, shared_name, images, mixed_e
     box(section, x, y+29, width, 1, LINE)
     top = y+35
     gap = 5
-    max_cols = max(1, int((width+gap) // 119))
+    max_cols = max(1, int((width+gap) // min_tile))
     lines = math.ceil(len(items)/max_cols)
     cols = math.ceil(len(items)/lines)
     tile = (width-gap*(cols-1)) // cols
@@ -185,15 +186,27 @@ def specs_panel(svg, plan, fallback, x, y, width):
     pad = 20
     left, inner = x+pad, width-2*pad
     label(group, left, y+40, "Specifications", 32, bold=True)
-    compact = plan["presentation"].get("layout_version") == 2
+    version = plan["presentation"].get("layout_version", 1)
+    compact = version >= 2
     y += 54 if compact else 59
     label_w = max(108, round(inner*.25))
-    for category in specification_groups(plan, fallback):
+    groups = specification_groups(plan, fallback)
+    if version >= 3:
+        words = (word for g in groups for row in g["rows"] for word in row["label"].split())
+        longest = max((measure(word, 18, True) for word in words), default=0)
+        label_w = min(round(inner*.42), max(label_w, math.ceil(longest)+14))
+    for category in groups:
         heading = wrap(category["basis"], inner, 17, True)
         y = lines_at(group, heading, left, y+6, 17, 22, bold=True, color=ACCENT)
         box(group, left, y+4, inner, 1, "#A8BAB2")
         y += 13
         for row in category["rows"]:
+            if version >= 3 and any(measure(word, 18, True) > label_w-12 for word in row["label"].split()):
+                y = lines_at(group, wrap(row["label"], inner, 18, True), left, y+1, 18, 24, bold=True,
+                             **{"data-field": "|".join(row.get("fields", []))})
+                y = lines_at(group, wrap(row["value"], inner, 22), left, y, 22, 27,
+                             **{"data-field": "|".join(row.get("fields", []))}) + 6
+                continue
             prop = wrap(row["label"], label_w-12, 18, True)
             value = wrap(row["value"], inner-label_w-4, 22)
             data = {"data-field": "|".join(row.get("fields", []))}
@@ -218,7 +231,7 @@ def palette(svg, plan, x, y, width):
               16, color=MUTED, anchor="end")
     y += 30
     cols = min(len(samples), max(1, int(width//92)))
-    if plan["presentation"].get("layout_version") == 2:
+    if plan["presentation"].get("layout_version", 1) >= 2:
         cols = math.ceil(len(samples)/math.ceil(len(samples)/cols))
     gap = 8
     slot = (width-gap*(cols-1))//cols
@@ -236,7 +249,7 @@ def palette(svg, plan, x, y, width):
     return y
 
 
-def draw_bands(parent, bands, plan, x0, top, art_w, gap, shared_name, mixed, scale=None):
+def draw_bands(parent, bands, plan, x0, top, art_w, gap, shared_name, mixed, min_tile=119, scale=None):
     images = []
     for band in bands:
         room = art_w-gap*(len(band)-1)
@@ -245,21 +258,21 @@ def draw_bands(parent, bands, plan, x0, top, art_w, gap, shared_name, mixed, sca
         for i, (name, items) in enumerate(band):
             fraction = max(.38, min(.62, len(items)/total))
             block_w = x0+art_w-x if i == len(band)-1 else round(room*fraction)
-            end = view_block(parent, plan, items, name, x, top, block_w, shared_name, images, mixed, scale)
+            end = view_block(parent, plan, items, name, x, top, block_w, shared_name, images, mixed, scale, min_tile)
             ends.append(end)
             x += block_w+gap
         top = max(ends)+8
     return top, images
 
 
-def fit_photo_bands(art, bottom, initial, args):
+def fit_photo_bands(art, bottom, initial, args, max_scale=3.0):
     """Spend the available height on pictures, preserving full source framing."""
-    low, high = 1.0, 3.0
+    low, high = 1.0, max_scale
     best = initial
     for attempt in range(8):
         scale = high if attempt == 0 else (low+high)/2
         trial = ET.Element("g")
-        end, images = draw_bands(trial, *args, scale)
+        end, images = draw_bands(trial, *args, scale=scale)
         if end <= bottom:
             low, best = scale, images
             art[:] = trial[:]
@@ -268,6 +281,38 @@ def fit_photo_bands(art, bottom, initial, args):
         else:
             high = scale
     return best
+
+
+def image_coverage(images):
+    # Score the fitted photographs, excluding the gray letterboxing around them.
+    # Logarithms give small evidence-bearing panels a meaningful share of the page.
+    total = 0.0
+    for node, row in images:
+        w, h = row["pixels"]
+        fit = min(float(node.get("width"))/w, float(node.get("height"))/h)
+        total += math.log(fit * math.sqrt(w*h))
+    return total
+
+
+def fit_subject_sections(art, bottom, images, args):
+    bands, *rest = args
+    layouts = [bands]
+    if any(len(band) > 1 for band in bands):
+        layouts.append([[section] for band in bands for section in band])
+    best = image_coverage(images)
+    for layout in layouts:
+        for min_tile in (180, 260, 360, 480):
+            trial = ET.Element("g")
+            options = (layout, *rest, min_tile)
+            end, candidate = draw_bands(trial, *options, scale=1)
+            if end > bottom:
+                continue
+            candidate = fit_photo_bands(trial, bottom, candidate, options, max_scale=8)
+            score = image_coverage(candidate)
+            if score > best:
+                best, images = score, candidate
+                art[:] = trial[:]
+    return images
 
 
 def sheet_metadata(plan, rows, pattern):
@@ -285,7 +330,8 @@ def landscape_board(plan, rows, assets, profile, level, section_order, spec_rows
     shared_name = filename_pattern(rows)
     mixed_evidence = len({r["evidence"] for r in rows}) > 1
     bands = band_groups(section_order, rows, plan["profile"] == "performance")
-    photo_layout = plan["presentation"].get("layout_version") == 2
+    version = plan["presentation"].get("layout_version", 1)
+    photo_layout = version >= 2
     while True:
         svg = ET.Element("svg", xmlns="http://www.w3.org/2000/svg", lang="en")
         element(svg, "title").text = plan["title"]
@@ -300,9 +346,11 @@ def landscape_board(plan, rows, assets, profile, level, section_order, spec_rows
             right_w = round(right_w*.8)
         art_w = inner-right_w-gap
         right = pad+art_w+gap
-        title_lines = wrap(plan["title"], inner*.72, 43, True)
+        summary = f"{level}  /  {len(rows)} views  /  {plan['version']}"
+        title_width = inner - measure(summary, 24, True) - gap if version >= 3 else inner*.72
+        title_lines = wrap(plan["title"], title_width, 43, True)
         y = lines_at(svg, title_lines, pad, 14, 43, 52, bold=True)
-        label(svg, width-pad, 52, f"{level}  /  {len(rows)} views  /  {plan['version']}", 24,
+        label(svg, width-pad, 52, summary, 24,
               bold=True, color=ACCENT, anchor="end")
         subtitle = profile
         if photo_layout and not mixed_evidence:
@@ -326,6 +374,8 @@ def landscape_board(plan, rows, assets, profile, level, section_order, spec_rows
             needed = max(left_end, right_end)+pad
             if needed <= height:
                 images = fit_photo_bands(art, height-pad, images, band_args)
+                if version >= 3 and plan["profile"] != "performance":
+                    images = fit_subject_sections(art, height-pad, images, band_args)
                 break
             width = max(width+24, min(math.ceil(width*1.15), math.ceil(needed*1.5)))
             continue
