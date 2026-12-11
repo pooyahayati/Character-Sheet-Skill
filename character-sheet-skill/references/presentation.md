@@ -6,15 +6,19 @@ Ask what the supplied examples demonstrate. Use the approved section hierarchy, 
 
 Show an appropriate neutral gray against one representative silhouette. Light neutral sRGB `#D6D6D6` is a proposal for a dark or mixed subject. Medium neutral `#A8A8A8` is a proposal for a very pale subject or a light reflective edge. If neither separates the silhouette, propose another neutral gray. Obtain the actual choice, keep it consistent across the set, and record it independently of the subject's material or colors. Use the project gray inside each standalone file as well as behind every sheet panel. Use a quiet light-gray sheet page, legible dark type and thin separators.
 
+Reuse the owner's established gray when it applies. If a studio target darker than the medium option is explicitly requested, record the named hex in the actual `presentation.reply` or retain the owner's answer to that specific darker proposal in `presentation.alternate_gray_reply`. A dark field in a source photograph provides no approval for changing the studio gray.
+
 For new renders set the environment or composite the approved matte before export. For photographs use a neutral capture or a permissioned, faithful matte. Inspect flyaway hair, glasses, lace, open links, prongs, internal holes, shadows and pale edges at original scale. Preserve fine structure and any observed subject colors. If a matte would damage evidence, ask for a gray-background recapture. A sheet border cannot correct a colored environmental backdrop in a standalone subject view.
 
 Convert working exports to sRGB with color management before sampling the gray or subject chips. Retain the original capture and its embedded profile. The packager rejects incompatible ICC profiles or conflicting untagged transfer curves. An untagged delivery file must already be known to be encoded in sRGB. Assigning an sRGB tag to unchanged linear RGB, Display P3 or CMYK values changes the visible result.
 
 For native artwork, a scan of a flat work, or a macro entirely filled by the subject, preserve the original pixels at 1:1 on a gray surround. Agree the total output pixels and native content pixels separately. Do not frame a whole scene on gray and call it a studio capture. An image with clear transparent background must be flattened on the agreed gray for the delivered master.
 
+For a genuinely tight crop with narrow gaps, register at least three clean, distributed `background_points` on the visible studio field, with at least two away from the image corners. Compare those points with the source at native scale. This preserves the agreed framing. A colored scene visible between hair, limbs or fittings still needs correction even if several sampled points pass.
+
 ## Organize by production use
 
-When the owner requests an exact background match, set `presentation.background_mode` to `matched` and record their instruction. Work on native-sized copies. Sample clean studio regions, preserve foreground color, fine hair, finger boundaries and real contact shadows, and check enclosed openings. Compare the original and corrected contours at 100%. The verifier requires two separated empty patches whose pixels match the approved sRGB triplet exactly in every independent master. The default `studio` mode allows normal tonal variation in photographed gray. Both modes also require visual inspection across the entire field.
+When the owner requests an exact background match, set `presentation.background_mode` to `matched` and record their instruction. Work on native-sized copies. Sample clean studio regions, preserve foreground color, fine hair, finger boundaries and real contact shadows, and check enclosed openings. Compare the original and corrected contours at 100%. The verifier checks separated clean patches and the field inside the frame. Matched samples must equal the approved sRGB triplet. The default `studio` mode allows normal tonal variation in photographed gray. Both modes also require visual inspection across the entire field.
 
 | Route | Panel families | Visual checks |
 |---|---|---|

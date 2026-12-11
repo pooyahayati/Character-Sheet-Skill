@@ -123,7 +123,9 @@ class DeliveryTests(unittest.TestCase):
         cli = [sys.executable, "-B", str(Path(tool.__file__).resolve()), "view-prompt", str(self.path), key]
         prompt = subprocess.run(cli, check=True, text=True, capture_output=True).stdout.rstrip("\n")
         lock = tool.read_json(self.root/"identity.json")
-        self.assertEqual(prompt, "\n".join((lock["appearance"], lock["wardrobe"], view["direction"])))
+        lines = prompt.splitlines()
+        self.assertEqual(lines[:-1], [lock["appearance"], lock["wardrobe"], view["direction"]])
+        self.assertIn(self.plan["presentation"]["background"], lines[-1])
         with self.assertRaisesRegex(ValueError, "separate wardrobe variant"):
             tool.required_views("performance", "Essential", ["styling-variant:evening-suit"])
 

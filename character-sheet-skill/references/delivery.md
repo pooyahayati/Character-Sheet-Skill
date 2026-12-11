@@ -4,14 +4,16 @@ Use Python 3.10+ and a current Pillow build with LittleCMS support for ICC-tagge
 
 ```text
 python scripts/pack_sheet.py list-profiles jewelry
+python scripts/pack_sheet.py list-levels performance
 python scripts/pack_sheet.py list-views portrait Master
 python scripts/pack_sheet.py view-prompt path/to/job/plan.json rb-face-front
 python scripts/pack_sheet.py list-views necklace Master --activity clasp --activity attached-pendant
 python scripts/pack_sheet.py prepare path/to/job/plan.json --out path/to/job/proof
+python scripts/pack_sheet.py reviewed-proof path/to/job/plan.json path/to/job/proof/SNAPSHOT/review.json
 python scripts/pack_sheet.py pack path/to/job/plan.json path/to/job/proof/SNAPSHOT/review.json --out path/to/job/delivery
 ```
 
-Use the review path printed by `prepare`. The English SVG next to it embeds the exact masters. Open it for the second visual inspection and present this version to the owner.
+Use the review path printed by `prepare`. The English SVG next to it embeds the exact masters. Open it for the second visual inspection, record the results and run `reviewed-proof`. Present the board returned by that command. It checks the current files and the two inspections independently of the owner's later approval. Use `pack` only after that approval and the delivery request. Keep the same workflow when the user asks for an image preview.
 
 ## Private plan
 
@@ -21,7 +23,9 @@ The UTF-8 plan has the following fields. Keep actual user replies in their own l
 |---|---|
 | `title`, `subject`, `variant`, `version` | Approved English project title and stable lower-case ASCII filename components. Use hyphens inside components, e.g. `portrait-study`, `sitting-a`, `v01`. |
 | `route`, `profile`, `purpose`, `intended_use` | Choose the matching catalog route and profile, or an agreed `bespoke` profile. Use `documentary` for sourced views, `design` for a new nonhuman design, and `concept-preview` for an explicitly illustrative reconstruction. The human route supports documentary and concept-preview. |
-| `likeness_basis`, `level`, `level_reply`, `scope_source` | For people and likeness-based avatars record the private basis for likeness use. For every job record the selected level, actual selection reply and agreement to the shot list/specifications. Enter `Essential`, `Standard` or `Master`. The legacy storage keys `base`, `advanced`, `full` map to those labels respectively. |
+| `likeness_basis`, `level`, `level_reply`, `scope_source` | For people and likeness-based avatars record the private basis for likeness use. For every job record the selected level, the owner's actual selection or its unambiguous verbatim clause for this subject, and agreement to the shot list/specifications. Enter `Essential`, `Standard` or `Master`. The legacy storage keys `base`, `advanced`, `full` map to those labels respectively. |
+| `level_options`, when needed | For a localized or numbered menu, map all three English level names to the distinct literal choices offered. Record the actual chosen option in `level_reply`. A generic initial request, a suggestion or a question about a level does not establish a choice. An explicit request for all three levels supports three plans for this subject. |
+| `subject_conflict`, when found | Record the conflicting `requested` and `sourced` identities, the `selected` identity and the owner's actual `reply`. Until resolved, keep the job at intake. |
 | `activities`, `approved_views`, `views` | List the agreed activity keys, or an empty list for none. Ordered view codes, and one master record per code. Use the [human](human-views.csv) or [nonhuman](subject-views.csv) catalog and the [conditional feature table](feature-views.csv) with exact titles. |
 | `coverage`, `omitted_views`, `custom_scope_reply` | Catalog coverage enforces the cumulative core and applicable features. Removing an applicable required view needs a custom scope, its code, reason and the owner's actual reply. Use the appearance decision record for a demonstrably inapplicable human detail. A reduced core is labeled **Custom scope (based on the selected level)**. |
 | `references`, `photo_checks` | Private reference register with neutral IDs and source descriptions. Assess every supplied photo. A nonhuman factual view can instead be supported by a verified technical source below. Source notes and local paths stay private. |
@@ -61,7 +65,7 @@ Follow the [presentation guide](presentation.md). For an existing working plan a
 
 Coordinates use the delivered file's top-left origin. Read the actual pixel before recording a value. A `specified color` instead requires a registered `reference` or the owner's `reply`. If a subject palette is undocumented and the user agrees to omit it, set `palette` to an empty list and record `palette_omission_reply`. The chosen studio gray remains visible separately.
 
-Each master must decode as opaque and carry its own neutral background. The verifier checks separated background patches. Corner patches are the default. For a tight studio crop, identify actual empty areas via that view's `background_points`, e.g. two or more well-separated `[x,y]` positions. Check the real boundaries separately at native scale. For a macro filled entirely by the subject or for flat artwork, use a lossless PNG with an actual gray surround. Give its `content_box` as `[left, top, width, height]` and the matching `native_crop` from the true native source. The tool verifies unscaled source pixels and every pixel of the four margins. Record the larger final canvas in `pixel_spec`. Preserve the original throughout.
+Each master must decode as opaque and carry its own neutral background. The verifier checks separated clean patches and samples inside the frame. A whole-body image also needs background above and below mid-frame. For a tight studio crop, identify distributed empty regions via the view's `background_points` in final-image `[x,y]` coordinates. Inspect hair, cutouts, floor, shadows and the entire field visually. For a macro entirely filled by the subject or for a flat artwork, use a lossless PNG with a gray surround. Give its `content_box` as `[left, top, width, height]` and the matching `native_crop` from the source. The verifier compares unscaled native pixels and every pixel of the four margins. A mounted portrait, stance or other whole view must also pass inside the inset. Record the larger final canvas in `pixel_spec`. Preserve the original throughout.
 
 The tool assigns each view to a named route-specific section. For an agreed extra view, or a more precise classification, use one of the route's named `section` values from the presentation guide. The board and manifest preserve the same code, section and independent filename. All public edits, including reassignment or changing the background, require a fresh proof.
 

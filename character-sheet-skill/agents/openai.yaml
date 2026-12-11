@@ -1,4 +1,4 @@
 interface:
   display_name: "Character and Product Reference Sheets"
   short_description: "Build landscape reference sheets and verified individual views"
-  default_prompt: "Use $character-sheet-skill to choose my subject and level, assess my references, and show me an English landscape proof. Ask about missing details and revise the proof before packaging the approved views."
+  default_prompt: "Use $character-sheet-skill to create my reference sheet. Ask which level I want for this subject and wait for my answer. Resolve any identity conflict, check the gray background inside every view, then show the reviewed English landscape proof before packaging."
