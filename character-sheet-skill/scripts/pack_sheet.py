@@ -208,12 +208,57 @@ def check_feature_facts(plan):
         need(fact["included"] == (key in enabled), f"Selected activities disagree with the confirmed feature: {key}")
 
 
+def normalized_answer(text):
+    return " ".join(unicodedata.normalize("NFKC", text).casefold().replace("ي", "ی").replace("ك", "ک").split())
+
+
+def check_intake(plan):
+    tier = LEVEL_NAMES[level_id(plan.get("level"))]
+    reply = plan.get("level_reply")
+    message = "Record the user's choice of Essential, Standard or Master for this subject"
+    need(words(reply), message)
+    answer = normalized_answer(reply)
+    terms = {"Essential": ("essential", "پایه", "ضروری"),
+             "Standard": ("standard", "استاندارد", "متوسط"),
+             "Master": ("master", "جامع", "پیشرفته")}
+    if "level_options" in plan:
+        # Exact option text also supports numbered choices and arbitrary intake languages.
+        options = plan["level_options"]
+        need(isinstance(options, dict) and options.keys() == set(LEVEL_NAMES.values())
+             and all(words(value) for value in options.values()), "Record the three actual level options offered")
+        labels = {key: normalized_answer(value) for key, value in options.items()}
+        need(len(set(labels.values())) == 3 and answer == labels[tier], message)
+        for name, label in labels.items():
+            tokens = set(re.findall(r"\w+", label))
+            named = {key for key, aliases in terms.items() if tokens.intersection(aliases)}
+            need(not named or named == {name}, "Level option labels must match their level")
+    else:
+        tokens = set(re.findall(r"\w+", answer))
+        chosen = {name for name, labels in terms.items() if tokens.intersection(labels)}
+        labels = "|".join(terms[tier])
+        direct = re.fullmatch(rf"(?:سطح |level |tier )?(?:{labels})(?: و (?:{labels}|کامل))?(?: please)?[.!، ]*", answer)
+        stated = re.search(rf"\b(?:selects?|selected|choose|chose|want|need|use|level|tier|سطح|گزینه)\s+(?:the\s+)?(?:{labels})\b"
+                           rf"|\b(?:{labels})\s+(?:level|tier|را می|رو می|می‌خوا|میخوا)", answer)
+        legacy = level_id(plan["level"])
+        if plan["level"] == legacy and (answer == legacy or re.search(rf"\b(?:selects?|chose|level|tier) {legacy}\b", answer)):
+            chosen.add(tier)
+            stated = True
+        all_levels = re.search(r"\b(?:all (?:three|3) (?:levels|tiers)|(?:هر سه|هر ۳|در سه) سطح)\b", answer)
+        all_levels = all_levels or answer.strip(".! ") in {"all three", "all 3", "هر سه", "هر ۳"}
+        unclear = ("?" in answer or "؟" in answer or "n't" in answer.replace("’", "'") or "نمی" in answer or
+                   bool(tokens.intersection({"or", "not", "maybe", "which", "یا", "نه"})))
+        need(not unclear and ((chosen == {tier} and (direct or stated)) or (all_levels and (not chosen or chosen == set(terms)))), message)
+    if "subject_conflict" in plan:
+        conflict = plan["subject_conflict"]
+        need(isinstance(conflict, dict) and all(words(conflict.get(k)) for k in ("requested", "sourced", "selected", "reply"))
+             and conflict["requested"] != conflict["sourced"], "Resolve the subject conflict with the owner's actual answer")
+
+
 def check_decisions(plan):
     route, profile = plan.get("route"), plan.get("profile")
     need(route in ROUTES, "Select a supported subject route")
     need(PROFILE_ROUTES.get(profile) == route or profile == "bespoke", "Select a catalog profile belonging to this route")
-    level_id(plan.get("level"))
-    need(words(plan.get("level_reply")), "Record the user's choice of Essential, Standard or Master")
+    check_intake(plan)
     purposes = {"documentary", "concept-preview"} if route == "person" else {"documentary", "design", "concept-preview"}
     need(plan["purpose"] in purposes, "Choose a purpose supported by this route")
     if route == "avatar":
@@ -411,7 +456,7 @@ def check_feature_matches(plan, available):
              f"Opposite states cannot share one view: {code} and {target}")
 
 
-def load_view(root, plan, key, prefix, source_cache, catalog_row):
+def check_view_source(plan, key, catalog_row):
     view = plan["views"][key]
     title, origin, evidence = view["title"], view["origin"], view["evidence"]
     english(title, f"{key} title")
@@ -431,6 +476,12 @@ def load_view(root, plan, key, prefix, source_cache, catalog_row):
     elif evidence == "observed":
         need(origin in {"photograph", "video-frame"}, f"Only a direct capture may be labeled observed: {key}")
     check_view_evidence(plan, key, view, catalog_row)
+    return title, origin, evidence, refs
+
+
+def load_view(root, plan, key, prefix, source_cache, catalog_row):
+    view = plan["views"][key]
+    title, origin, evidence, refs = check_view_source(plan, key, catalog_row)
     target = plan["specifications"][view["pixel_spec"]]
     need(target["status"] != "approved-omission" and pixel_pair(target["value"]), f"Missing requested pixels: {key}")
     master = job_file(root, view["master"])
@@ -448,7 +499,7 @@ def load_view(root, plan, key, prefix, source_cache, catalog_row):
          f"Insufficient native detail or invalid native crop: {key}")
     if "content_box" not in view:
         need(w >= size[0] and h >= size[1], f"Insufficient native detail or invalid native crop: {key}")
-    content = check_master_presentation(plan, key, view, raw, native, region)
+    content = check_master_presentation(plan, key, view, raw, native, region, catalog_row)
     ext, mime = SUPPORTED[fmt]
     suffix = "-estimate" if evidence == "approved-estimate" else ""
     name = f"{prefix}__{key}{suffix}__{plan['version']}.{ext}"
@@ -508,7 +559,8 @@ def blank_reviews(rows):
                          for stage, fields in PASSES.items()} for row in rows}
 
 
-def check_review(review, snapshot, rows):
+def reviewed_board(review_path, snapshot, rows, board, sheet_path):
+    review = read_json(review_path)
     need(review["snapshot"] == snapshot, "Stale review: prepare and inspect the current revision")
     entries = review["views"]
     need(set(entries) == {r["id"] for r in rows}, "Review does not cover every view")
@@ -517,10 +569,9 @@ def check_review(review, snapshot, rows):
             item = entry[stage]
             need(item["status"] == "pass" and all(words(item.get(k)) for k in fields),
                  f"Unfinished or failed {stage} review: {key}")
-    owner = review.get("owner", {})
-    need(owner.get("snapshot") == snapshot and words(owner.get("approval_reply")),
-         "Record the owner's approval of this exact proof")
-    need(words(owner.get("delivery_reply")), "Record the owner's request for final delivery")
+    path = review_path.with_name(Path(sheet_path).name)
+    need(path.read_bytes() == board, "Review board differs from final board")
+    return path, review.get("owner", {})
 
 
 def prepare(path, out):
@@ -550,9 +601,10 @@ def prepare(path, out):
 
 def pack(path, review_path, out):
     plan, base, rows, assets, board, sheet_path, snapshot = assemble(path)
-    review = read_json(review_path)
-    check_review(review, snapshot, rows)
-    need(review_path.with_name(Path(sheet_path).name).read_bytes() == board, "Review board differs from final board")
+    _, owner = reviewed_board(review_path, snapshot, rows, board, sheet_path)
+    need(owner.get("snapshot") == snapshot and words(owner.get("approval_reply")),
+         "Record the owner's approval of this exact proof")
+    need(words(owner.get("delivery_reply")), "Record the owner's request for final delivery")
     specs = {k: {field: entry[field] for field in ("status", "value", "basis_label") if field in entry}
              for k, entry in plan["specifications"].items()}
     manifest = {k: plan[k] for k in ("title", "subject", "variant", "version", "route", "profile",
@@ -601,6 +653,8 @@ def pack(path, review_path, out):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     sub = cli.add_subparsers(dest="action", required=True)
+    levels = sub.add_parser("list-levels", help="Offer all three levels for a new subject without starting a proof")
+    levels.add_argument("profile", choices=PROFILES)
     listing = sub.add_parser("list-views", help="Show an exact cumulative shot list before collecting references")
     listing.add_argument("profile", choices=PROFILES)
     listing.add_argument("level", help="Essential, Standard or Master")
@@ -612,19 +666,32 @@ def main():
     prompt = sub.add_parser("view-prompt", help="Print the exact locked human prompt before generating a view")
     prompt.add_argument("plan", type=Path)
     prompt.add_argument("code")
-    for action in ("prepare", "pack"):
+    for action in ("prepare", "reviewed-proof", "pack"):
         parser = sub.add_parser(action)
         parser.add_argument("plan", type=Path)
-        if action == "pack":
+        if action != "prepare":
             parser.add_argument("review", type=Path)
-        parser.add_argument("--out", required=True, type=Path)
+        if action != "reviewed-proof":
+            parser.add_argument("--out", required=True, type=Path)
     args = cli.parse_args()
     try:
         if args.action == "view-prompt":
             plan = read_json(args.plan)
+            available = check_decisions(plan)
             need(plan.get("route") == "person" and args.code in plan["approved_views"],
                  "Choose an approved view in a human job")
+            check_view_source(plan, args.code, available.get(args.code))
             print(human_view_prompt(human_identity(args.plan.resolve().parent, plan), plan["views"][args.code]))
+            print(f"Use a neutral gray studio background in this image (sRGB {plan['presentation']['background']}).")
+            return
+        if args.action == "list-levels":
+            print(PROFILES[args.profile])
+            print("Level\tCore views\tConditional views before subject-specific additions")
+            for name in LEVEL_NAMES.values():
+                views = required_views(args.profile, name, [])
+                core = sum(view_role(args.profile, row) == "core" for row in views.values())
+                print(name, core, len(views) - core, sep="\t")
+            print("Which level do you want for this subject?")
             return
         if args.action == "list-profiles":
             for key, name in PROFILES.items():
@@ -644,7 +711,13 @@ def main():
             else:
                 print(f"{len(views)} individual views")
             return
-        result = prepare(args.plan, args.out) if args.action == "prepare" else pack(args.plan, args.review, args.out)
+        if args.action == "reviewed-proof":
+            _, _, rows, _, board, sheet_path, snapshot = assemble(args.plan)
+            result, _ = reviewed_board(args.review, snapshot, rows, board, sheet_path)
+        elif args.action == "prepare":
+            result = prepare(args.plan, args.out)
+        else:
+            result = pack(args.plan, args.review, args.out)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, SyntaxError, Image.DecompressionBombError) as exc:
         cli.exit(1, f"Delivery blocked: {exc}\n")
     print(result)

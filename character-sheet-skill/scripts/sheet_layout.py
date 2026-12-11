@@ -88,6 +88,9 @@ def validate_presentation(plan, english, words):
     need(isinstance(style, dict) and words(style.get("reply")), "Confirm the neutral gray background and presentation")
     rgb = hex_color(style.get("background"))
     need(rgb[0] == rgb[1] == rgb[2] and 0 < rgb[0] < 255, "Choose a neutral gray background")
+    if rgb[0] < 0xA8:
+        need(words(style.get("alternate_gray_reply")) or style["background"].casefold() in style["reply"].casefold(),
+             "Confirm the darker alternative explicitly or use the agreed light neutral gray")
     need(style.get("background_mode", "studio") in {"studio", "matched"}, "Choose studio or matched background mode")
     if "layout" in style:
         need(style["layout"] in {"landscape", "sectioned"}, "Choose a supported sheet layout")
@@ -175,7 +178,49 @@ def require_srgb(image, code):
             need(len(actual) == 8 and all(abs(a-b) < .002 for a, b in zip(actual, standard)), message)
 
 
-def check_master_presentation(plan, code, view, raw, native, native_region):
+def check_gray_field(image, gray, mode, probes, code, whole_subject):
+    width, height = image.size
+    radius = max(1, min(5, min(width, height)//100))
+
+    def clean(x, y):
+        patch = image.crop((max(x-radius, 0), max(y-radius, 0), min(x+radius+1, width), min(y+radius+1, height)))
+        if mode == "matched":
+            return all(low == high == gray[0] for low, high in patch.getextrema())
+        median = ImageStat.Stat(patch).median
+        return max(median)-min(median) <= 8 and all(abs(v-gray[0]) <= 14 for v in median)
+
+    supplied = probes is not None
+    if not supplied:
+        probes = [[int((width-1)*fx), int((height-1)*fy)] for fx in (.025, .975) for fy in (.025, .975)]
+    need(isinstance(probes, list) and len(probes) >= 2 and all(point(p, image.size) for p in probes),
+         f"Identify separate empty gray background patches: {code}")
+    hits = [(x, y) for x, y in probes if clean(x, y)]
+    message = f"Independent image lacks separated patches of the agreed neutral gray: {code}"
+    need(any(math.dist(a, b) >= min(width, height)*.20 for a in hits for b in hits), message)
+
+    # Test the field inside the frame as well. A matching floor or four painted corners
+    # must not certify a different backdrop. Ignore foreground and soft contact shadows.
+    grid = [(round((width-1)*fx), round((height-1)*fy)) for fx in (.07, .16, .28, .50, .72, .84, .93)
+            for fy in (.08, .22, .38, .62, .78, .92)]
+    inside = {(x, y) for x, y in hits if .05*width <= x <= .95*width and .05*height <= y <= .95*height}
+    inside.update((x, y) for x, y in grid if clean(x, y))
+
+    def distributed(points):
+        if len(set(points)) < 3:
+            return False
+        xs, ys = zip(*points)
+        return (max(xs)-min(xs) >= .24*(width-1) and max(ys)-min(ys) >= .24*(height-1)
+                and (not whole_subject or (min(ys) <= .4*height and max(ys) >= .6*height)))
+
+    if distributed(inside) and any(.14*width <= x <= .86*width and .14*height <= y <= .86*height for x, y in inside):
+        return
+    # A tight silhouette can leave genuine background only in narrow side gaps.
+    # Require explicit distributed samples including two away from the image corners.
+    side_gaps = {(x, y) for x, y in hits if .25*width <= x <= .75*width or .25*height <= y <= .75*height}
+    need(supplied and len(hits) == len(probes) and distributed(hits) and len(side_gaps) >= 2, message)
+
+
+def check_master_presentation(plan, code, view, raw, native, native_region, catalog_row):
     """Check agreed background patches, exact native insets and swatch sample coordinates."""
     gray = hex_color(plan["presentation"]["background"])
     with Image.open(io.BytesIO(raw)) as opened:
@@ -185,6 +230,13 @@ def check_master_presentation(plan, code, view, raw, native, native_region):
         image = opened.convert("RGB")
     width, height = image.size
     content = view.get("content_box")
+    mode = plan["presentation"].get("background_mode", "studio")
+    kind = (catalog_row or view).get("kind")
+    section = section_for(plan, code, view, catalog_row)
+    whole_subject = section in {"Full Body Turnaround", "Pose Sheet"} or (kind == "angle" and plan["route"] != "person")
+    human_silhouette = plan["route"] == "person" and (
+        kind in {"angle", "state"} or code.startswith(("rb-face-", "hp-face-")) or
+        section in {"Hand Gestures", "Pose Sheet", "Expression Sheet", "Micro-expressions"})
     if content is not None:
         need(isinstance(content, list) and len(content) == 4 and all(type(n) is int for n in content),
              f"Invalid native inset: {code}")
@@ -198,27 +250,26 @@ def check_master_presentation(plan, code, view, raw, native, native_region):
         expected = Image.new("RGB", image.size, gray)
         expected.paste(source_rgb, (left, top))
         need(ImageChops.difference(image, expected).getbbox() is None, f"Native inset or gray surround differs: {code}")
+        # A true flat work or subject-filled detail may have no background of its own.
+        # A portrait, gesture, stance or other whole view still has to pass inside its mount.
+        if plan["profile"] != "one-sided-artwork" and (kind != "detail" or human_silhouette):
+            probes = view.get("background_points")
+            if probes is not None:
+                need(isinstance(probes, list) and all(point(p, image.size) for p in probes),
+                     f"Identify empty patches inside the native inset: {code}")
+                probes = [[px-left, py-top] for px, py in probes]
+            check_gray_field(source_rgb, gray, mode, probes, code, whole_subject)
     else:
-        # Local patches allow for ordinary capture noise and soft shadows. The visual pass
-        # determines whether they actually lie on the environment outside the silhouette.
-        default = [[int((width-1)*fx), int((height-1)*fy)] for fx, fy in
-                   ((.025, .025), (.975, .025), (.025, .975), (.975, .975))]
-        probes = view.get("background_points", default)
-        need(isinstance(probes, list) and len(probes) >= 2 and all(point(p, image.size) for p in probes),
-             f"Identify separate empty gray background patches: {code}")
-        radius = max(1, min(5, min(width, height)//100))
-        hits = []
-        for x, y in probes:
-            patch = image.crop((max(x-radius, 0), max(y-radius, 0), min(x+radius+1, width), min(y+radius+1, height)))
-            if plan["presentation"].get("background_mode") == "matched":
-                accepted = all(low == high == gray[0] for low, high in patch.getextrema())
-            else:
-                median = ImageStat.Stat(patch).median
-                accepted = max(median)-min(median) <= 8 and all(abs(v-gray[0]) <= 14 for v in median)
-            if accepted:
-                hits.append((x, y))
-        need(any(math.dist(a, b) >= min(width, height)*.20 for a in hits for b in hits),
-             f"Independent image lacks separated patches of the agreed neutral gray: {code}")
+        check_gray_field(image, gray, mode, view.get("background_points"), code, whole_subject)
+        if human_silhouette:
+            # A flattened publicity photo can arrive without native inset metadata.
+            # If four distinct scene corners survive inside a solid mount, inspect that field too.
+            bounds = ImageChops.difference(image, Image.new("RGB", image.size, gray)).getbbox()
+            if bounds and bounds[0] > 0 and bounds[1] > 0 and bounds[2] < width and bounds[3] < height:
+                left, top, right, bottom = bounds
+                corners = [image.getpixel((x, y)) for x in (left, right-1) for y in (top, bottom-1)]
+                if all(max(abs(v-gray[0]) for v in color) > 14 for color in corners):
+                    check_gray_field(image.crop(bounds), gray, mode, None, code, whole_subject)
     for swatch in plan["presentation"]["palette"]:
         if swatch["basis"] == "image sample" and swatch["view"] == code:
             xy = swatch.get("xy")
