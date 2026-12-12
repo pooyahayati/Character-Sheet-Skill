@@ -30,7 +30,8 @@ class AppearanceTests(unittest.TestCase):
             view = self.plan["views"][code]
             ref = view["references"][0]
             view["title"] = title
-            self.plan["specifications"][spec] = {"status": "documented", "value": title, "reference": ref}
+            self.plan["specifications"][spec] = {"status": "documented", "value": title,
+                                                 "reference": ref, "region": "Marker"}
             self.records[code] = {"action": "include", "title": title, "specification": spec,
                                   "reference": ref, "region": "Marked region in synthetic target."}
 
@@ -119,7 +120,7 @@ class AppearanceTests(unittest.TestCase):
             self.prepare()
 
     def test_narrower_panel_retains_readable_type_and_older_proof(self):
-        self.plan["presentation"].pop("layout_version")
+        self.plan["presentation"].update(layout_version=1, layout_reply="Compare both layouts.")
         old = ET.parse(next(self.prepare().parent.glob("*.svg")))
         self.plan["presentation"]["layout_version"] = 2
         new = ET.parse(next(self.prepare().parent.glob("*.svg")))

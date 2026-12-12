@@ -30,6 +30,6 @@ When the owner identifies a problem, record the proof revision, view code, obser
 
 Present the same proof that was visually checked. Record the owner's actual approval and request for delivery against that exact snapshot. An earlier instruction to deliver after approval supplies the delivery request when the owner approves the proof. “The levels look good” approves a plan only. If the owner has requested neither delivery nor a package, retain the approved proof until requested.
 
-Scope both replies to the subject and revision. A ZIP request for the previous item in a batch does not authorize packaging the next one.
+Scope both replies to the subject and revision. A ZIP request for the previous item in a batch does not authorize packaging the next one. Use the [owner record](delivery.md#version-bound-release-and-contents). Keep the affected decision pending if the answer is unclear. Record a refusal as rejected and an edit request as revision-requested. Never reuse either sign-off after a change. Status fields and checksums bind the record to the proof. Only the reviewer can match the words to the actual conversation.
 
 After packaging, extract to a fresh folder and open the extracted sheet and each image. Check membership, actual filenames, codes, captions, dimensions, image orientation, and visible agreement with each panel. Use the manifest to verify fingerprints. A new approved version is required for substantive changes after sign-off.

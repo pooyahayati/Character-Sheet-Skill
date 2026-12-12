@@ -26,8 +26,8 @@ def route_plan(root, profile, level="Master", options=None):
                             "covers": list(wanted), "reason": "Synthetic workflow test",
                             "reply": "Fixture owner approves the listed markers and orientation."}
     plan = dict(route=route, profile=profile, purpose="design", intended_use="Package test",
-                subject="fixture", variant="a", version="v01", title="Route Test",
-                scope_source="Simulated owner agrees to the list.", level=level, level_reply="Fixture selects " + level,
+                subject="fixture", level_subject="fixture", variant="a", version="v01", title="Route Test",
+                scope_source="Simulated owner agrees to the list.", level=level, level_reply=level,
                 activities=options, references={"brief": "Fictional marker design"}, specifications=specs,
                 presentation=presentation(), approved_views=list(wanted), views={})
     if route == "avatar":
@@ -38,7 +38,7 @@ def route_plan(root, profile, level="Master", options=None):
     for i, (code, row) in enumerate(wanted.items()):
         image = Image.new("RGB", (64, 80), "#D6D6D6")
         draw = ImageDraw.Draw(image)
-        draw.rectangle((13, 16, 51, 65), fill=(30 + i, 50, 180))
+        draw.rounded_rectangle((13, 16, 51, 65), radius=6, fill=(30 + i, 50, 180))
         draw.text((21, 32), str(i), fill="white")
         file = f"panel-{i}.png"
         image.save(root / file)
@@ -99,7 +99,7 @@ class RouteTests(unittest.TestCase):
         plan = route_plan(self.root, "faceted-gem", "Master")
         boards = []
         for version in (2, 3):
-            plan["presentation"].update(layout="landscape", layout_version=version)
+            plan["presentation"].update(layout="landscape", layout_version=version, layout_reply="Compare both layouts.")
             proof = self.prepare(plan)
             boards.append(ET.parse(next(proof.parent.glob("*.svg"))))
         old, new = boards

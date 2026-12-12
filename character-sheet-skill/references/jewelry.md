@@ -4,6 +4,8 @@ Read the [shared do's and don'ts](general-rules.md) with this guide. Show the [t
 
 ## Intake and construction
 
+Resolve each conditional component as **present**, **absent** or **unknown** before counting its views. “The clasp is not visible” leaves its existence unknown unless the owner has independently confirmed it. Ask “Does this piece have a clasp?” For a necklace, also establish whether a pendant is attached. Report the core minimum separately. At Standard a necklace has five core views. Only if it has a clasp, request separate closed and open views. Do not promise seven views or assume a continuous strand while the answer is pending. Apply the same rule to hinges, pair members and hidden attachments.
+
 Identify the actual piece, unit or pair, construction, chosen front, wearing orientation and distinctive landmark. Ask which components are included: pendant alone or necklace, loose stone or mounted setting, one earring or both. Record exact metal, fineness, gemstone identity, treatments, dimensions or weight only from a reliable measurement, hallmark reading or document appropriate to that claim. An appearance-only description under the observed light requires agreement.
 
 | Do | Don't |

@@ -24,6 +24,8 @@ Give feedback using the subject, revision and view code. For example: “In ring
 
 ## Approve and receive the ZIP
 
-When satisfied, identify the exact proof and ask for its final package. Both decisions can be in one reply. The agent opens the extracted sheet and all separate masters, compares the native pixel sizes, filenames, view codes and orientation, and checks file integrity. Keep the ZIP and its manifest together. When revisiting a route later, cite the last revision and the codes that need changes.
+When satisfied, identify the exact proof and ask for its final package. Both decisions can be in one reply, for example “I approve this proof and request delivery” using the offered confirmation choices. Approving a shot list, rejecting a proof or asking for changes leaves delivery on hold. The agent opens the extracted sheet and all separate masters, compares native pixel sizes, filenames, view codes and orientation, and checks file integrity. Keep the ZIP and its manifest together. When revisiting a route later, cite the last revision and the codes that need changes.
+
+For jobs from 0.1.x, compare the [retained proof and its inputs](../character-sheet-skill/references/delivery.md#existing-jobs) before preparing revisions. The old proof remains a reference. New work uses a fresh review.
 
 [Package fields and commands](../character-sheet-skill/references/delivery.md) · [Visual review criteria](../character-sheet-skill/references/review.md)

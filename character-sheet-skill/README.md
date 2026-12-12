@@ -6,6 +6,8 @@ For example, ask: **“Create a reference sheet for my chair. Show me the three 
 
 ## Plan, review and deliver
 
+The default proof uses the current landscape layout. Give the agent a separate level choice for each subject. If you request a correction, identify the affected view code. Approve the revised proof and ask for its ZIP when ready. Older plans follow the [existing job guidance](references/delivery.md#existing-jobs).
+
 - [Human coverage levels](references/levels.md) and [identity and wardrobe](references/routes.md)
 - [Avatars](references/avatar.md), [individual objects](references/object.md), [commercial products](references/product.md) and [jewelry](references/jewelry.md)
 - [Specifications and studio presentation](references/presentation.md)

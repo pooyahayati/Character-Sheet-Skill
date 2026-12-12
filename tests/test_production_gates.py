@@ -72,7 +72,8 @@ class ProductionGateTests(unittest.TestCase):
             self.assertIn("Resolve the subject conflict", result.stderr)
             self.assertFalse(result.stdout)
         self.assertFalse(self.out.exists())
-        self.plan["subject_conflict"]["reply"] = "Use the 2001 film appearance."
+        self.plan["subject_conflict"].update(reply="Use Film appearance in 2001.", field="appearance-epoch")
+        self.plan["specifications"]["appearance-epoch"]["value"] = "Film appearance in 2001"
         original_options = self.plan["level_options"]
         self.plan.update(level_reply="Master", level_options={"Essential": "Master", "Standard": "Standard", "Master": "Essential"})
         self.assertIn("labels must match", self.cli("view-prompt", self.path, self.key).stderr)

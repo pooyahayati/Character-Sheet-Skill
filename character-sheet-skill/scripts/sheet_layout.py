@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import io
 import math
 import re
@@ -10,9 +11,10 @@ from functools import lru_cache
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from PIL import Image, ImageChops, ImageCms, ImageStat
+from PIL import Image, ImageChops, ImageCms, ImageStat, ImageFilter
 
-from landscape_sheet import landscape_board
+from landscape_sheet import ORIGINS, landscape_board
+from decisions import accepted, check_claim, resolved, words
 from view_catalog import need
 
 
@@ -83,20 +85,38 @@ def hex_color(value):
     return tuple(bytes.fromhex(value[1:]))
 
 
-def validate_presentation(plan, english, words):
+def spec_value(entry):
+    return "Omitted by agreement" if entry["status"] == "approved-omission" else entry["value"]
+
+
+def spec_label(key):
+    return key.replace("-", " ").capitalize()
+
+
+def grouped_value(plan, keys):
+    values = [spec_value(plan["specifications"][k]) for k in keys]
+    return values[0] if len(keys) == 1 else " / ".join(
+        f"{spec_label(k)} — {v}" for k, v in zip(keys, values))
+
+
+def validate_presentation(plan, english):
     style = plan.get("presentation", {})
-    need(isinstance(style, dict) and words(style.get("reply")), "Confirm the neutral gray background and presentation")
+    need(isinstance(style, dict) and resolved(style.get("reply")), "Confirm the neutral gray background and presentation")
+    style.setdefault("layout", "landscape")
+    if style["layout"] == "landscape":
+        style.setdefault("layout_version", 3)
     rgb = hex_color(style.get("background"))
     need(rgb[0] == rgb[1] == rgb[2] and 0 < rgb[0] < 255, "Choose a neutral gray background")
     if rgb[0] < 0xA8:
-        need(words(style.get("alternate_gray_reply")) or style["background"].casefold() in style["reply"].casefold(),
+        need(accepted(style.get("alternate_gray_reply")) or style["background"].casefold() in style["reply"].casefold(),
              "Confirm the darker alternative explicitly or use the agreed light neutral gray")
     need(style.get("background_mode", "studio") in {"studio", "matched"}, "Choose studio or matched background mode")
-    if "layout" in style:
-        need(style["layout"] in {"landscape", "sectioned"}, "Choose a supported sheet layout")
+    need(style["layout"] in {"landscape", "sectioned"}, "Choose a supported sheet layout")
     if "layout_version" in style:
         need(style.get("layout") == "landscape" and type(style["layout_version"]) is int
              and style["layout_version"] in {1, 2, 3}, "Choose a supported landscape layout version")
+    if style.get("layout_version") != 3:
+        need(resolved(style.get("layout_reply")), "Record the owner's explicit alternative layout choice")
     captions = style.get("captions", {})
     need(isinstance(captions, dict) and captions.keys() <= set(plan["approved_views"]), "Link short captions to approved views")
     for code, label in captions.items():
@@ -113,18 +133,26 @@ def validate_presentation(plan, english, words):
             for entry in group["rows"]:
                 need(isinstance(entry, dict), "Provide a label, value and fields for every specification row")
                 english(entry.get("label"), "specification label")
-                english(entry.get("value"), "specification value")
                 keys = entry.get("fields")
                 need(isinstance(keys, list) and keys and all(isinstance(k, str) for k in keys)
                      and len(keys) == len(set(keys)) and used.isdisjoint(keys), "Map each specification field once")
                 used.update(keys)
         pixel_keys = {v["pixel_spec"] for v in plan["views"].values()}
         need(used == set(plan["specifications"]) - pixel_keys, "Cover all non-pixel specification fields in the grouped table")
+        for group in groups:
+            for entry in group["rows"]:
+                value = grouped_value(plan, entry["fields"])
+                need(entry.get("value", value) == value, "Use only approved specification values in the table")
+                if len(entry["fields"]) == 1:
+                    name = spec_label(entry["fields"][0])
+                    need(entry["label"].replace("-", " ").casefold() == name.casefold(),
+                         f"Use the matching specification label: {name}")
+                entry["value"] = value
     english(style.get("overview"), "subject overview")
     palette = style.get("palette")
     need(isinstance(palette, list), "Record an evidence-based palette or an agreed omission")
     if not palette:
-        need(words(style.get("palette_omission_reply")), "Confirm omission of undocumented subject swatches")
+        need(accepted(style.get("palette_omission_reply"), omission=True), "Confirm omission of undocumented subject swatches")
     labels = set()
     for swatch in palette:
         english(swatch.get("label"), "palette label")
@@ -136,8 +164,10 @@ def validate_presentation(plan, english, words):
         if basis == "image sample":
             need(swatch.get("view") in plan["approved_views"], "Link the swatch to a delivered view")
         elif basis == "specified color":
-            need(swatch.get("reference") in plan["references"] or words(swatch.get("reply")),
-                 "Record the source or owner's answer for a specified swatch")
+            if "reference" in swatch:
+                check_claim(plan, swatch, swatch["label"])
+            else:
+                need(resolved(swatch.get("reply")), "Record the source or owner's answer for a specified swatch")
         else:
             raise ValueError("Distinguish image samples from specified colors")
 
@@ -178,7 +208,7 @@ def require_srgb(image, code):
             need(len(actual) == 8 and all(abs(a-b) < .002 for a, b in zip(actual, standard)), message)
 
 
-def check_gray_field(image, gray, mode, probes, code, whole_subject):
+def check_gray_field(image, gray, mode, probes, code, whole_subject, *, closeup=False):
     width, height = image.size
     radius = max(1, min(5, min(width, height)//100))
 
@@ -196,6 +226,8 @@ def check_gray_field(image, gray, mode, probes, code, whole_subject):
          f"Identify separate empty gray background patches: {code}")
     hits = [(x, y) for x, y in probes if clean(x, y)]
     message = f"Independent image lacks separated patches of the agreed neutral gray: {code}"
+    if supplied:
+        need(len(hits) == len(probes), f"Check every marked patch of agreed neutral gray: {code}")
     need(any(math.dist(a, b) >= min(width, height)*.20 for a in hits for b in hits), message)
 
     # Test the field inside the frame as well. A matching floor or four painted corners
@@ -214,10 +246,43 @@ def check_gray_field(image, gray, mode, probes, code, whole_subject):
 
     if distributed(inside) and any(.14*width <= x <= .86*width and .14*height <= y <= .86*height for x, y in inside):
         return
+    if closeup and supplied:
+        # A macro may expose only one strip. Corroborate the manual samples with
+        # clean interior patches spanning a substantial part of that strip.
+        for axis, length in enumerate((width, height)):
+            positions = [p[axis] for p in inside]
+            if (len(set(inside)) >= 3 and max(positions)-min(positions) >= .36*length
+                    and any(.25*length <= v <= .75*length for v in positions)):
+                return
     # A tight silhouette can leave genuine background only in narrow side gaps.
     # Require explicit distributed samples including two away from the image corners.
     side_gaps = {(x, y) for x, y in hits if .25*width <= x <= .75*width or .25*height <= y <= .75*height}
     need(supplied and len(hits) == len(probes) and distributed(hits) and len(side_gaps) >= 2, message)
+
+
+def check_inner_field(image, gray, mode, code, whole_subject, view, master_hash, human):
+    """Look past a painted frame. Isolated edge noise cannot expand the scene bounds."""
+    diff = ImageChops.difference(image, Image.new("RGB", image.size, gray))
+    red, green, blue = diff.split()
+    mask = ImageChops.lighter(red, ImageChops.lighter(green, blue)).point(lambda n: 255 if n > 14 else 0)
+    if not mask.getbbox():
+        need(diff.getbbox(), f"Empty gray image: {code}")
+        return
+    inner = mask.filter(ImageFilter.MinFilter(3))
+    bounds = inner.getbbox()
+    if not bounds:
+        return
+    left, top, right, bottom = bounds
+    if left <= 1 or top <= 1 or right >= image.width-1 or bottom >= image.height-1:
+        return
+    if not all(inner.getpixel((x, y)) for x in (left, right-1) for y in (top, bottom-1)):
+        return
+    # A true rectangular object and a rectangular photograph can share a silhouette.
+    # Require a per-file observation for the exception, never a global skip switch.
+    observation = view.get("rectangular_subject", {})
+    if not human and observation.get("sha256") == master_hash and words(observation.get("edge_observation")):
+        return
+    check_gray_field(image.crop(bounds), gray, mode, None, code, whole_subject)
 
 
 def check_master_presentation(plan, code, view, raw, native, native_region, catalog_row):
@@ -229,6 +294,7 @@ def check_master_presentation(plan, code, view, raw, native, native_region, cata
             need(opened.convert("RGBA").getchannel("A").getextrema() == (255, 255), f"Flatten transparency onto gray: {code}")
         image = opened.convert("RGB")
     width, height = image.size
+    pixel_hash = hashlib.sha256(image.tobytes()).hexdigest()
     content = view.get("content_box")
     mode = plan["presentation"].get("background_mode", "studio")
     kind = (catalog_row or view).get("kind")
@@ -259,31 +325,34 @@ def check_master_presentation(plan, code, view, raw, native, native_region, cata
                      f"Identify empty patches inside the native inset: {code}")
                 probes = [[px-left, py-top] for px, py in probes]
             check_gray_field(source_rgb, gray, mode, probes, code, whole_subject)
+            check_inner_field(source_rgb, gray, mode, code, whole_subject, view, hashlib.sha256(raw).hexdigest(),
+                              plan["route"] == "person")
     else:
-        check_gray_field(image, gray, mode, view.get("background_points"), code, whole_subject)
-        if human_silhouette:
-            # A flattened publicity photo can arrive without native inset metadata.
-            # If four distinct scene corners survive inside a solid mount, inspect that field too.
-            bounds = ImageChops.difference(image, Image.new("RGB", image.size, gray)).getbbox()
-            if bounds and bounds[0] > 0 and bounds[1] > 0 and bounds[2] < width and bounds[3] < height:
-                left, top, right, bottom = bounds
-                corners = [image.getpixel((x, y)) for x in (left, right-1) for y in (top, bottom-1)]
-                if all(max(abs(v-gray[0]) for v in color) > 14 for color in corners):
-                    check_gray_field(image.crop(bounds), gray, mode, None, code, whole_subject)
+        check_gray_field(image, gray, mode, view.get("background_points"), code, whole_subject,
+                         closeup=kind == "detail" and not human_silhouette)
+        check_inner_field(image, gray, mode, code, whole_subject, view, hashlib.sha256(raw).hexdigest(),
+                          plan["route"] == "person")
     for swatch in plan["presentation"]["palette"]:
         if swatch["basis"] == "image sample" and swatch["view"] == code:
             xy = swatch.get("xy")
             need(point(xy, image.size) and image.getpixel(tuple(xy)) == hex_color(swatch["hex"]),
                  f"Swatch differs from the decoded image sample: {swatch['label']}")
-    return content
+    return content, pixel_hash
 
 
 def public_presentation(plan):
     style = plan["presentation"]
-    return {**{k: style[k] for k in ("layout", "layout_version", "specification_groups", "captions") if k in style},
+    public = {k: style[k] for k in ("layout", "layout_version", "captions") if k in style}
+    if "specification_groups" in style:
+        public["specification_groups"] = [
+            {"basis": group["basis"], "rows": [
+                {k: row[k] for k in ("label", "value", "fields")} for row in group["rows"]]}
+            for group in style["specification_groups"]]
+    return {**public,
             "background": style["background"], "background_mode": style.get("background_mode", "studio"),
             "overview": style["overview"],
-            "palette": [{k: s[k] for k in ("label", "hex", "basis", "view", "xy") if k in s} for s in style["palette"]]}
+            "palette": [{k: s[k] for k in (("label", "hex", "basis", "view", "xy") if s["basis"] == "image sample"
+                                           else ("label", "hex", "basis"))} for s in style["palette"]]}
 
 
 def specification_rows(plan, rows):
@@ -298,10 +367,7 @@ def specification_rows(plan, rows):
     for key, entry in plan["specifications"].items():
         if key in pixel_keys:
             continue
-        value = entry.get("value", "Omitted by agreement")
-        if isinstance(value, list):
-            value = " x ".join(map(str, value)) + " px"
-        yield key.replace("-", " ").capitalize(), str(value), entry.get("basis_label", sources[entry["status"]])
+        yield spec_label(key), spec_value(entry), entry.get("basis_label", sources[entry["status"]])
     sizes = sorted({tuple(r["pixels"]) for r in rows})
     yield "Independent image sizes", " / ".join(f"{w} x {h} px" for w, h in sizes), "Verified files"
     yield "Studio background", plan["presentation"]["background"] + " sRGB", "Approved presentation"
@@ -464,7 +530,7 @@ def make_board(plan, rows, assets, profile_label, level_label):
         label_size = min(12, (tile_w-15)/(max(1,len(filename))*.60))
         text(x, base+54, filename, round(label_size, 2), anchor="middle")
         w, h = r["pixels"]
-        text(x, base+70, f"{w} x {h} px  /  {r['origin']}  /  {r['evidence']}", 12, anchor="middle")
+        text(x, base+70, f"{w} x {h} px  /  {ORIGINS[r['origin']]}  /  {r['evidence']}", 12, anchor="middle")
 
     y += 19
     text(margin, y, "Overview", 23, True)

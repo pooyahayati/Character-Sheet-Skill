@@ -47,6 +47,8 @@ class DeliveryTests(unittest.TestCase):
                     job = self.root / profile / level
                     plan_path = create_human_job(job, profile, level)
                     plan = tool.read_json(plan_path)
+                    plan["presentation"].update(layout="sectioned", layout_reply="Keep the sectioned layout.")
+                    plan_path.write_bytes(tool.encoded(plan))
                     self.assertLess(previous, set(plan["approved_views"]))
                     previous = set(plan["approved_views"])
                     review = simulate_release(tool.prepare(plan_path, job/"proof"))
@@ -118,13 +120,16 @@ class DeliveryTests(unittest.TestCase):
         key = "rp-neutral-front"
         view = self.plan["views"][key]
         view["direction"] = "Hold a neutral expression facing the camera."
+        view.update(master="future.png", native_source="future.png", origin="generated", evidence="documented")
         self.write(self.plan)
-        (self.root/view["master"]).unlink()
+        self.assertFalse((self.root/view["master"]).exists())
         cli = [sys.executable, "-B", str(Path(tool.__file__).resolve()), "view-prompt", str(self.path), key]
         prompt = subprocess.run(cli, check=True, text=True, capture_output=True).stdout.rstrip("\n")
         lock = tool.read_json(self.root/"identity.json")
         lines = prompt.splitlines()
-        self.assertEqual(lines[:-1], [lock["appearance"], lock["wardrobe"], view["direction"]])
+        self.assertEqual(lines[2:5], [lock["appearance"], lock["wardrobe"], view["direction"]])
+        self.assertIn(key, lines[1])
+        self.assertIn("144 x 144", lines[-2])
         self.assertIn(self.plan["presentation"]["background"], lines[-1])
         with self.assertRaisesRegex(ValueError, "separate wardrobe variant"):
             tool.required_views("performance", "Essential", ["styling-variant:evening-suit"])
@@ -134,7 +139,8 @@ class DeliveryTests(unittest.TestCase):
             plan_path = create_human_job(self.root/key, "portrait", key)
             proof = tool.prepare(plan_path, self.root/"proof")
             board = next(proof.parent.glob("*.svg")).read_text(encoding="utf-8")
-            self.assertIn(f"Portrait  /  {name}  /", board)
+            self.assertIn(f"{name}  /", board)
+            self.assertIn("Portrait", board)
 
     def test_both_missing_master_and_minimum_dropped_from_approved_list_block(self):
         key = "rp-left-profile"
@@ -293,7 +299,7 @@ class DeliveryTests(unittest.TestCase):
         view = self.plan["views"][key]
         view.update(direction="Show the right profile.", submitted_prompt="right-profile.txt")
         lock = tool.read_json(self.root/"identity.json")
-        (self.root/"right-profile.txt").write_text(tool.human_view_prompt(lock, view), encoding="utf-8")
+        (self.root/"right-profile.txt").write_text(tool.human_view_prompt(self.plan, lock, key), encoding="utf-8")
         self.write(self.plan)
         with ZipFile(tool.pack(self.path, self.reviewed(), self.out)) as archive:
             manifest = json.loads(archive.read("manifest.json"))
@@ -364,7 +370,7 @@ class DeliveryTests(unittest.TestCase):
         view.update(master="render.png", native_source="render.png", origin="render", evidence="documented")
         view.update(direction="Show the neutral front.", submitted_prompt="neutral-front.txt")
         lock = tool.read_json(self.root/"identity.json")
-        (self.root/"neutral-front.txt").write_text(tool.human_view_prompt(lock, view), encoding="utf-8")
+        (self.root/"neutral-front.txt").write_text(tool.human_view_prompt(self.plan, lock, "rp-neutral-front"), encoding="utf-8")
         with Image.open(self.root/self.plan["photo_checks"]["capture-1"]["file"]) as source:
             source.save(self.root/"render.png")
         self.write(self.plan)
