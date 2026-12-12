@@ -38,6 +38,10 @@ The last command prints the three individual views for a stone-set ring: Face Up
 
 One ZIP contains a self-contained English sheet in `sheet/`, one native image for each agreed code in `views/`, and `manifest.json` with the file mapping, source classifications, pixel dimensions and checksums. The owner sees the exact proof before delivery. A different wardrobe, product variant or revised proof has its own identity or version as applicable.
 
+The current workflow binds the level to one subject and records proof approval separately from the request for a ZIP. The default sheet is landscape. It identifies AI-generated views visibly, even when they follow documented references. Each image is checked for gray patches, native detail and duplicate pixels. A reviewer still needs to inspect the actual views, hair and edges, identity, pose, orientation and source accuracy.
+
+When moving from 0.1.x, keep old proofs intact and follow the [existing job guidance](character-sheet-skill/references/delivery.md#existing-jobs). Historical approval never authorizes a changed proof.
+
 ## Documentation
 
 - [Walk through a job, give feedback and reopen a route](docs/using-the-skill.md)
@@ -52,6 +56,8 @@ To run the repository checks in an environment with Pillow installed:
 ```sh
 python -B -m unittest discover -s tests
 ```
+
+The [conversation trials](tests/behavioral-evals.md) exercise a separate boundary. They check what the agent asks and does before a production plan exists.
 
 Maintainers can build the portable ZIP from a specific commit. The builder includes the skill directory and the repository license. The output directory must have room for a new file of that version.
 

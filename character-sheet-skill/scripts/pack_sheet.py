@@ -15,6 +15,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from decisions import accepted, check_claim, check_intake, check_release, normalize, resolved, words
 from sheet_layout import check_master_presentation, make_board, public_presentation, section_for, validate_presentation
 from view_catalog import (LEVEL_NAMES, PROFILE_ROUTES, PROFILES, ROUTES,
                           available_features, base_rows, expand_views, level_id, need, required_views, view_role)
@@ -32,15 +33,6 @@ SUPPORTED = {"PNG": ("png", "image/png"), "JPEG": ("jpg", "image/jpeg")}
 DECISIONS = {"documented", "user-specified", "approved-proposal", "approved-omission"}
 EVIDENCE = {"observed", "documented", "approved-design", "approved-estimate"}
 PASSES = {"master": ("structure", "appearance"), "board": ("comparison", "labels_and_framing")}
-
-
-def words(value):
-    if not isinstance(value, str):
-        return False
-    placeholders = {"tbd", "unknown", "pending", "proposed", "unconfirmed", "not specified", "n/a",
-                    "\u0646\u0627\u0645\u0634\u062e\u0635", "\u0645\u062c\u0647\u0648\u0644",
-                    "\u062f\u0631 \u0627\u0646\u062a\u0638\u0627\u0631 \u062a\u0623\u06cc\u06cc\u062f"}
-    return any(c.isalnum() for c in value) and value.strip().casefold() not in placeholders
 
 
 def slug(value):
@@ -82,7 +74,7 @@ def english(value, field):
 def bespoke_catalog(plan):
     definition = plan.get("profile_definition", {})
     english(definition.get("name"), "bespoke profile name")
-    need(words(definition.get("reply")), "Agree on the bespoke three-tier shot list")
+    need(accepted(definition.get("reply")), "Agree on the bespoke three-tier shot list")
     groups = definition.get("tiers", {})
     need(set(groups) == set(LEVEL_NAMES.values()), "Define all three bespoke tiers")
     rows = []
@@ -103,8 +95,7 @@ def bespoke_catalog(plan):
 def check_appearance_details(plan, expected, available):
     """Resolve the actual appearance of this sitting before counting conditional details."""
     records = plan.get("appearance_details")
-    current = plan["route"] == "person" and plan["presentation"].get("layout_version") in (2, 3)
-    if records is None and not current:
+    if records is None and plan["route"] != "person":
         return set()
     need(plan["route"] == "person", "Use appearance details on a human plan")
     records = {} if records is None else records
@@ -127,7 +118,7 @@ def check_appearance_details(plan, expected, available):
                  f"Identify a usable reference and its visible region for {code}")
         else:
             confirmed = spec.get("status") in {"user-specified", "approved-proposal"} and action != "not-applicable"
-            need(confirmed or words(detail.get("reply")), f"Resolve the feature from a photograph or actual owner answer: {code}")
+            need(confirmed or resolved(detail.get("reply")), f"Resolve the feature from a photograph or actual owner answer: {code}")
         shared = code in plan.get("covered_by", {})
         if action == "not-applicable":
             need(available[code].get("performance_use") == "conditional" and words(detail.get("reason"))
@@ -162,15 +153,16 @@ def check_coverage(plan):
         detail = plan.get("appearance_details", {}).get(feature, {})
         need(feature in expected and ("option" in expected[feature] or detail.get("action") == "covered") and feature != "add-pair-front"
              and feature not in wanted and target in wanted and target not in aliases
-             and feature not in plan.get("omitted_views", {}) and words(match.get("reason")) and words(match.get("reply")),
+             and feature not in plan.get("omitted_views", {}) and words(match.get("reason")) and accepted(match.get("reply")),
              f"Confirm the existing view that covers this feature: {feature}")
+        need(expected[feature]["kind"] == "detail", f"Angles and states require separate files: {feature}")
         if "asymmetric-pair" in activities:
             need(target.endswith("-" + feature.rsplit("-", 1)[-1]), f"Feature must use the same pair member: {feature}")
     missing = expected.keys() - wanted - aliases.keys() - inapplicable
     mode = plan.get("coverage", "catalog")
     need(mode in {"catalog", "custom"}, "Unknown coverage mode")
     if mode == "custom":
-        need(missing and words(plan.get("custom_scope_reply")), "Record explicit approval of the reduced custom scope")
+        need(missing and accepted(plan.get("custom_scope_reply"), omission=True), "Record explicit approval of the reduced custom scope")
         need(missing <= plan.get("omitted_views", {}).keys(), "Document every omitted minimum in the custom scope")
     else:
         need(not missing, f"Missing required views: {', '.join(sorted(missing))}")
@@ -180,7 +172,35 @@ def check_coverage(plan):
             need(plan["views"][code]["title"] == row["title"], f"Use the catalog title for {code}: {row['title']}")
         else:
             need(code.startswith("extra-"), f"Wrong profile or undeclared feature for {code}")
+        view = plan["views"][code]
+        caption = plan["presentation"].get("captions", {}).get(code, view["title"])
+        check_labels(code, view, caption)
     return available
+
+
+def check_labels(code, view, caption):
+    """Keep side and state labels in agreement with the approved title."""
+    title = view["title"]
+    def tokens(value):
+        return set(re.findall(r"[a-z0-9]+", value.lower().replace("3/4", "three quarter")))
+    expected = tokens(title)
+    if caption != title:
+        short = tokens(caption)
+        protected = {"left", "right", "front", "rear", "back", "open", "closed", "profile", "underside", "top"}
+        need(short and short & expected and short <= (expected | tokens(code))
+             and (expected & protected) <= short,
+             f"Shorten the approved title without changing its meaning: {code}")
+    english(view.get("visible_side"), f"{code} visible side")
+    named_side = tokens(code) & {"left", "right"}
+    if named_side and tokens(title) & {"left", "right"}:
+        need(named_side == tokens(title) & {"left", "right"}, f"Title conflicts with the side code: {code}")
+    for pair in ({"left", "right"}, {"front", "rear", "back"}, {"open", "closed"}):
+        sides = expected & pair
+        actual = tokens(view["visible_side"]) & pair
+        if pair == {"front", "rear", "back"}:
+            sides = {"back" if s == "rear" else s for s in sides}
+            actual = {"back" if s == "rear" else s for s in actual}
+        need(not sides or not actual or actual <= sides, f"Contradictory visible side or state: {code}")
 
 
 def check_feature_facts(plan):
@@ -202,56 +222,17 @@ def check_feature_facts(plan):
     facts = plan.get("feature_facts", {})
     for key in sorted(keys):
         fact = facts.get(key, {})
-        need(isinstance(fact.get("included"), bool) and
-             (fact.get("reference") in plan["references"] or words(fact.get("reply"))),
+        need(isinstance(fact.get("included"), bool) and ("reference" in fact or words(fact.get("reply"))),
              f"Establish whether the unit includes this feature: {key}")
+        if "reference" in fact:
+            check_claim(plan, fact, key)
+        else:
+            answer = normalize(fact["reply"])
+            if answer in {"yes", "no", "بله", "نه", "خیر"}:
+                need(fact["included"] == (answer in {"yes", "بله"}), f"Contradictory feature answer: {key}")
+            else:
+                need(resolved(fact["reply"]), f"Resolve the feature decision: {key}")
         need(fact["included"] == (key in enabled), f"Selected activities disagree with the confirmed feature: {key}")
-
-
-def normalized_answer(text):
-    return " ".join(unicodedata.normalize("NFKC", text).casefold().replace("ي", "ی").replace("ك", "ک").split())
-
-
-def check_intake(plan):
-    tier = LEVEL_NAMES[level_id(plan.get("level"))]
-    reply = plan.get("level_reply")
-    message = "Record the user's choice of Essential, Standard or Master for this subject"
-    need(words(reply), message)
-    answer = normalized_answer(reply)
-    terms = {"Essential": ("essential", "پایه", "ضروری"),
-             "Standard": ("standard", "استاندارد", "متوسط"),
-             "Master": ("master", "جامع", "پیشرفته")}
-    if "level_options" in plan:
-        # Exact option text also supports numbered choices and arbitrary intake languages.
-        options = plan["level_options"]
-        need(isinstance(options, dict) and options.keys() == set(LEVEL_NAMES.values())
-             and all(words(value) for value in options.values()), "Record the three actual level options offered")
-        labels = {key: normalized_answer(value) for key, value in options.items()}
-        need(len(set(labels.values())) == 3 and answer == labels[tier], message)
-        for name, label in labels.items():
-            tokens = set(re.findall(r"\w+", label))
-            named = {key for key, aliases in terms.items() if tokens.intersection(aliases)}
-            need(not named or named == {name}, "Level option labels must match their level")
-    else:
-        tokens = set(re.findall(r"\w+", answer))
-        chosen = {name for name, labels in terms.items() if tokens.intersection(labels)}
-        labels = "|".join(terms[tier])
-        direct = re.fullmatch(rf"(?:سطح |level |tier )?(?:{labels})(?: و (?:{labels}|کامل))?(?: please)?[.!، ]*", answer)
-        stated = re.search(rf"\b(?:selects?|selected|choose|chose|want|need|use|level|tier|سطح|گزینه)\s+(?:the\s+)?(?:{labels})\b"
-                           rf"|\b(?:{labels})\s+(?:level|tier|را می|رو می|می‌خوا|میخوا)", answer)
-        legacy = level_id(plan["level"])
-        if plan["level"] == legacy and (answer == legacy or re.search(rf"\b(?:selects?|chose|level|tier) {legacy}\b", answer)):
-            chosen.add(tier)
-            stated = True
-        all_levels = re.search(r"\b(?:all (?:three|3) (?:levels|tiers)|(?:هر سه|هر ۳|در سه) سطح)\b", answer)
-        all_levels = all_levels or answer.strip(".! ") in {"all three", "all 3", "هر سه", "هر ۳"}
-        unclear = ("?" in answer or "؟" in answer or "n't" in answer.replace("’", "'") or "نمی" in answer or
-                   bool(tokens.intersection({"or", "not", "maybe", "which", "یا", "نه"})))
-        need(not unclear and ((chosen == {tier} and (direct or stated)) or (all_levels and (not chosen or chosen == set(terms)))), message)
-    if "subject_conflict" in plan:
-        conflict = plan["subject_conflict"]
-        need(isinstance(conflict, dict) and all(words(conflict.get(k)) for k in ("requested", "sourced", "selected", "reply"))
-             and conflict["requested"] != conflict["sourced"], "Resolve the subject conflict with the owner's actual answer")
 
 
 def check_decisions(plan):
@@ -269,7 +250,7 @@ def check_decisions(plan):
     english(plan.get("intended_use"), "intended use")
     if "credit" in plan:
         english(plan["credit"], "public credit")
-    need(words(plan.get("scope_source")), "Record the agreed scope")
+    need(resolved(plan.get("scope_source")), "Record the agreed scope")
     if route == "person" or (route == "avatar" and plan["avatar_basis"] == "likeness"):
         need(words(plan.get("likeness_basis")), "Record the basis for using the likeness")
     refs = plan["references"]
@@ -279,6 +260,11 @@ def check_decisions(plan):
     if route == "avatar" and plan["avatar_basis"] == "likeness":
         required |= ROUTE_FIELDS["person"]
     need(isinstance(specs, dict) and required <= specs.keys(), f"Required specification keys: {sorted(required)}")
+    views = plan["views"]
+    need(isinstance(views, dict), "Provide view records")
+    targets = {v.get("pixel_spec") for v in views.values()}
+    need(None not in targets and targets <= specs.keys() and targets.isdisjoint(required | {"measured-scale"}),
+         "Link each view to a separate output pixel specification")
     for key, item in specs.items():
         slug(key)
         status = item["status"]
@@ -286,27 +272,36 @@ def check_decisions(plan):
         if "basis_label" in item:
             english(item["basis_label"], f"{key} public source label")
         if status == "documented":
-            need(item["reference"] in refs, f"Missing reference for {key}")
+            check_claim(plan, item, key)
         else:
-            need(words(item.get("reply")), f"Missing user's answer for {key}")
+            valid = (accepted(item.get("reply"), option=item.get("selected_option"), omission=status == "approved-omission")
+                     if status.startswith("approved-") else resolved(item.get("reply")))
+            need(valid, f"Missing or unresolved user's answer for {key}")
         if status.startswith("approved-"):
             need(words(item.get("reason")), f"Missing reason for {key}")
-        if status == "approved-omission":
+        if key in targets:
+            need(status != "approved-omission" and pixel_pair(item.get("value")), f"Missing requested pixels: {key}")
+        elif status == "approved-omission":
             need(item.get("value") is None, f"Omitted specification has a value: {key}")
         else:
-            if not pixel_pair(item.get("value")):
-                english(item.get("value"), key)
+            english(item.get("value"), key)
+    if "scale" in plan.get("activities", []):
+        scale = specs.get("measured-scale", specs["dimensions"])
+        measured = re.search(
+            r"(?<![\d.-])(\d+(?:\.\d+)?)\s*(?:µm|μm|mm|cm|m|km|in|inch(?:es)?|ft|feet|yards?)\b",
+            scale.get("value") or "", re.I)
+        need(scale["status"] == "documented" and measured and float(measured.group(1)) > 0,
+            "A measured scale view requires a documented calibration with physical units")
     wanted = plan["approved_views"]
-    views = plan["views"]
     need(isinstance(wanted, list) and wanted and all(slug(key) for key in wanted), "Missing approved view IDs")
     need(len(set(wanted)) == len(wanted), "Repeated view ID in scope")
     need(isinstance(views, dict) and set(wanted) == set(views), "Masters do not match the approved view list")
     for key, omission in plan.get("omitted_views", {}).items():
         slug(key)
-        need(key not in views and words(omission.get("reason")) and words(omission.get("reply")),
+        need(key not in views and words(omission.get("reason")) and accepted(omission.get("reply"), omission=True),
              f"Unconfirmed or contradictory view omission: {key}")
     check_feature_facts(plan)
-    validate_presentation(plan, english, words)
+    validate_presentation(plan, english)
     return check_coverage(plan)
 
 
@@ -347,19 +342,28 @@ def human_identity(root, plan):
     return lock
 
 
-def human_view_prompt(lock, view):
+def human_view_prompt(plan, lock, code):
+    view = plan["views"][code]
     direction = view.get("direction")
     english(direction, "per-view camera or performance direction")
-    return "\n".join((lock["appearance"], lock["wardrobe"], direction))
+    need(not re.search(r"\b(?:background|backdrop|matte color)\b", direction, re.I),
+         "Set the studio field only through the approved presentation")
+    w, h = plan["specifications"][view["pixel_spec"]]["value"]
+    return "\n".join((f"{plan['title']} / {plan['version']} / {lock['appearance_id']}",
+                      f"{code} / {view['title']} / {view['visible_side']}",
+                      lock["appearance"], lock["wardrobe"], direction,
+                      f"Native output {w} x {h} px. Preserve identity, wardrobe and orientation. No mirrored views.",
+                      f"Use a neutral gray studio background in this image (sRGB {plan['presentation']['background']})."))
 
 
-def check_render_prompt(root, lock, view, code):
-    """Check the prompt actually sent, including any provider-specific surrounding text."""
+def check_render_prompt(root, plan, code):
+    """Verify the complete submitted text. Provider settings live outside the prompt."""
+    view = plan["views"][code]
     need(words(view.get("submitted_prompt")), f"Keep the submitted generation prompt for {code}")
     raw = job_file(root, view["submitted_prompt"]).read_bytes()
     submitted = raw.decode("utf-8-sig").replace("\r\n", "\n")
-    need(human_view_prompt(lock, view) in submitted,
-         f"The submitted prompt must copy the locked identity, wardrobe and view direction verbatim: {code}")
+    need(human_view_prompt(plan, plan["_identity"], code) == submitted.strip(),
+         f"Submit the complete view-prompt verbatim, including size and studio gray: {code}")
     return digest(raw)
 
 
@@ -432,13 +436,13 @@ def check_view_evidence(plan, key, view, row):
     captures = [p for p in usable if key in p["shows"]]
     matching = captures + [s for s in technical if key in s["shows"]]
     need(matching, f"No assessed reference shows this view: {key}")
+    if view["origin"] in {"photograph", "video-frame"}:
+        matching = [p for p in captures if Path(p["file"]) == Path(view["native_source"])]
+        need(matching, f"Use the assessed native capture for {key}")
     if side_basis == "subject":
         field = "laterality" if plan["route"] == "person" else "orientation"
         need(plan["specifications"][field]["status"] != "approved-omission"
              and any(p["sides_verified"] for p in matching), f"Verify the subject's side for {key}")
-    if view["origin"] in {"photograph", "video-frame"}:
-        need(any(Path(p["file"]) == Path(view["native_source"]) for p in captures),
-             f"Use the assessed native capture for {key}")
 
 
 def check_feature_matches(plan, available):
@@ -450,10 +454,6 @@ def check_feature_matches(plan, available):
             need(code in choice.get("covers", []), f"Design decision does not cover the claimed feature: {code}")
         else:
             check_view_evidence(plan, code, view, available[code])
-        states = {word for word in target.split("-") if word in {"open", "closed"}}
-        opposite = {"open": "closed", "closed": "open"}
-        need(all(opposite[state] not in code.split("-") for state in states),
-             f"Opposite states cannot share one view: {code} and {target}")
 
 
 def check_view_source(plan, key, catalog_row):
@@ -497,16 +497,16 @@ def load_view(root, plan, key, prefix, source_cache, catalog_row):
     x, y, w, h = region
     need(x >= 0 and y >= 0 and w > 0 and h > 0 and x+w <= native_size[0] and y+h <= native_size[1],
          f"Insufficient native detail or invalid native crop: {key}")
-    if "content_box" not in view:
+    if view.get("content_box") is None:
         need(w >= size[0] and h >= size[1], f"Insufficient native detail or invalid native crop: {key}")
-    content = check_master_presentation(plan, key, view, raw, native, region, catalog_row)
+    content, pixel_hash = check_master_presentation(plan, key, view, raw, native, region, catalog_row)
     ext, mime = SUPPORTED[fmt]
     suffix = "-estimate" if evidence == "approved-estimate" else ""
     name = f"{prefix}__{key}{suffix}__{plan['version']}.{ext}"
     record = {"id": key, "title": title, "visible_side": view["visible_side"], "file": f"views/{name}",
               "origin": origin, "evidence": evidence, "references": refs, "pixels": list(size),
               "native_pixels": list(native_size), "native_crop": region, "native_sha256": native_sha,
-              "section": section_for(plan, key, view, catalog_row), "sha256": master_sha}
+              "section": section_for(plan, key, view, catalog_row), "sha256": master_sha, "rgb_sha256": pixel_hash}
     if content is not None:
         record["content_box"] = content
     return record, mime, raw
@@ -523,35 +523,64 @@ def display_level(plan):
     return f"Bespoke / {name}" if plan["profile"] == "bespoke" else name
 
 
-
-
-def assemble(path):
-    plan = read_json(path)
+def preflight(root, plan):
+    """Shared checks before generation and assembly. No future master is needed here."""
     available = check_decisions(plan)
-    root = path.resolve().parent
     source_cache = {}
     photo_hashes = check_photos(root, plan, source_cache)
     if plan["route"] == "person":
         plan["_identity"] = human_identity(root, plan)
     photo_hashes.update(check_technical_sources(root, plan))
     check_feature_matches(plan, available)
+    return available, source_cache, photo_hashes
+
+
+def assemble(path):
+    plan = read_json(path)
+    root = path.resolve().parent
+    available, source_cache, photo_hashes = preflight(root, plan)
     prefix = f"{plan['subject']}__{plan['variant']}"
     base = f"{prefix}__{plan['version']}"
     rows, assets, seen = [], {}, {}
     for key in plan["approved_views"]:
         record, mime, raw = load_view(root, plan, key, prefix, source_cache, available.get(key))
         if plan["route"] == "person" and plan["views"][key]["origin"] in {"generated", "render", "artwork"}:
-            record["prompt_sha256"] = check_render_prompt(root, plan["_identity"], plan["views"][key], key)
+            record["prompt_sha256"] = check_render_prompt(root, plan, key)
         need(record["file"] not in assets, f"Two view IDs map to the same delivery filename: {key}")
-        previous = seen.get(record["sha256"])
+        identity = (*record["pixels"], record["rgb_sha256"])
+        previous = seen.get(identity)
         need(previous is None, f"Identical master for distinct views: {previous} and {key}")
-        seen[record["sha256"]] = key
+        seen[identity] = key
         rows.append(record)
         assets[record["file"]] = (mime, raw)
     board = make_board(plan, rows, assets, profile_name(plan), display_level(plan))
     sheet_path = f"sheet/{prefix}__sheet__{plan['version']}.svg"
     snapshot = digest(encoded({"plan": plan, "photos": photo_hashes, "views": rows, "board": digest(board)}))
     return plan, base, rows, assets, board, sheet_path, snapshot
+
+
+def recheck_archive(path, review_path):
+    """Recheck old human proof bytes and pixels without inheriting historical sign-off."""
+    plan = read_json(path)
+    need(plan["route"] == "person" and plan["profile"] in PROFILE_ROUTES, "Use a catalog human archive")
+    root = path.resolve().parent
+    prefix = slug(plan["subject"]) + "__" + slug(plan["variant"])
+    board = review_path.with_name(prefix + "__sheet__" + slug(plan["version"]) + ".svg")
+    review = read_json(review_path)
+    catalog = required_views(plan["profile"], "Master", plan["activities"], include_optional=True)
+    cache, rows = {}, []
+    photos = check_photos(root, plan, cache)
+    plan["_identity"] = human_identity(root, plan)
+    for code in plan["approved_views"]:
+        view = plan["views"][code]
+        row, _, _ = load_view(root, plan, code, prefix, cache, catalog.get(code))
+        row.pop("rgb_sha256")  # Recompute the historical snapshot with its original schema.
+        if view["origin"] in {"generated", "render", "artwork"}:
+            row["prompt_sha256"] = digest(job_file(root, view["submitted_prompt"]).read_bytes())
+        rows.append(row)
+    snapshot = digest(encoded({"plan": plan, "photos": photos, "views": rows, "board": digest(board.read_bytes())}))
+    need(snapshot == review["snapshot"], "Historical sources, plan or proof changed")
+    return len(rows)
 
 
 def blank_reviews(rows):
@@ -587,7 +616,8 @@ def prepare(path, out):
             staged = Path(scratch) / "proof"
             staged.mkdir()
             (staged / board_name).write_bytes(board)
-            owner = {"snapshot": None, "approval_reply": "", "delivery_reply": ""}
+            owner = {"snapshot": None, "approval_status": "pending", "delivery_status": "pending",
+                     "approval_reply": "", "delivery_reply": ""}
             (staged / "review.json").write_bytes(encoded({"snapshot": snapshot, "views": blank_reviews(rows), "owner": owner}))
             try:
                 staged.rename(directory)
@@ -602,9 +632,7 @@ def prepare(path, out):
 def pack(path, review_path, out):
     plan, base, rows, assets, board, sheet_path, snapshot = assemble(path)
     _, owner = reviewed_board(review_path, snapshot, rows, board, sheet_path)
-    need(owner.get("snapshot") == snapshot and words(owner.get("approval_reply")),
-         "Record the owner's approval of this exact proof")
-    need(words(owner.get("delivery_reply")), "Record the owner's request for final delivery")
+    check_release(owner, snapshot)
     specs = {k: {field: entry[field] for field in ("status", "value", "basis_label") if field in entry}
              for k, entry in plan["specifications"].items()}
     manifest = {k: plan[k] for k in ("title", "subject", "variant", "version", "route", "profile",
@@ -613,7 +641,8 @@ def pack(path, review_path, out):
         manifest["covered_by"] = {key: value["view"] for key, value in plan["covered_by"].items()}
     if plan.get("appearance_details"):
         manifest["appearance_details"] = {
-            code: {key: item[key] for key in ("action", "title", "specification") if key in item}
+            code: ({"action": "not-applicable"} if item["action"] == "not-applicable"
+                   else {key: item[key] for key in ("action", "title", "specification")})
             for code, item in plan["appearance_details"].items()}
     if plan["profile"] == "bespoke":
         manifest["profile_name"] = profile_name(plan)
@@ -666,6 +695,9 @@ def main():
     prompt = sub.add_parser("view-prompt", help="Print the exact locked human prompt before generating a view")
     prompt.add_argument("plan", type=Path)
     prompt.add_argument("code")
+    archive = sub.add_parser("recheck-archive", help="Check a historical human proof without authorizing a new ZIP")
+    archive.add_argument("plan", type=Path)
+    archive.add_argument("review", type=Path)
     for action in ("prepare", "reviewed-proof", "pack"):
         parser = sub.add_parser(action)
         parser.add_argument("plan", type=Path)
@@ -675,14 +707,17 @@ def main():
             parser.add_argument("--out", required=True, type=Path)
     args = cli.parse_args()
     try:
+        if args.action == "recheck-archive":
+            count = recheck_archive(args.plan, args.review)
+            print(f"Verified {count} archived views and the original proof. No delivery authorized.")
+            return
         if args.action == "view-prompt":
             plan = read_json(args.plan)
-            available = check_decisions(plan)
+            available, _, _ = preflight(args.plan.resolve().parent, plan)
             need(plan.get("route") == "person" and args.code in plan["approved_views"],
                  "Choose an approved view in a human job")
             check_view_source(plan, args.code, available.get(args.code))
-            print(human_view_prompt(human_identity(args.plan.resolve().parent, plan), plan["views"][args.code]))
-            print(f"Use a neutral gray studio background in this image (sRGB {plan['presentation']['background']}).")
+            print(human_view_prompt(plan, plan["_identity"], args.code))
             return
         if args.action == "list-levels":
             print(PROFILES[args.profile])

@@ -36,7 +36,7 @@ Place the shared neutral Face Front first in the performance Expression Sheet an
 | Hands at Rest Detail, Feet at Rest Detail | Nail work, a resting hand asymmetry, paired footwear or stance contact needs its own native close-up. General pose and footwear continuity are covered elsewhere. |
 | Garment Seam Detail | Construction, stitching or tailoring is part of the brief. The fitted silhouette and upper/lower surface views handle basic wardrobe continuity. |
 
-Retain a requested specialist state and its own evidence even when another image looks similar. Existing explicitly scoped 42-view studies remain reproducible.
+Retain a requested specialist state and its own evidence even when another image looks similar. The full 42-view study remains available. Use [archive verification](delivery.md#existing-jobs) for historical human proofs and the current checks for a new production run.
 
 From the skill folder, print the actual cumulative codes and titles for the selected brief:
 

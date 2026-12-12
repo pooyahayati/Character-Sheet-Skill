@@ -1,12 +1,13 @@
 """Create a fictional, dimensioned speaker job. All approvals here are test data."""
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import shutil
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 
 ANGLES = {
@@ -84,10 +85,10 @@ def create_job(root: Path, pixels=2400):
               "color": "Ivory enclosure, gray grille and amber controls", "finish": "Matte",
               "material": "Fictional coated enclosure", "orientation": "Grille at the front",
               "product-state": "Assembled and inactive", "model-variant": "Test speaker S, ivory"}
-    plan = {"subject": "fixture-speaker", "variant": "ivory", "version": "v02",
+    plan = {"subject": "fixture-speaker", "level_subject": "fixture-speaker", "variant": "ivory", "version": "v02",
             "title": "Desk Speaker Study", "route": "product", "profile": "device", "purpose": "documentary",
             "intended_use": "Fictional geometry demonstration", "activities": [], "level": "Essential",
-            "level_reply": "Simulated owner selects Essential.", "scope_source": "Fixture selects the three catalog angles.",
+            "level_reply": "Essential", "scope_source": "Fixture selects the three catalog angles.",
             "references": {"model": "Dimensioned procedural fixture model"},
             "technical_checks": {"model": {"kind": "model", "file": "model.py", "revision": "Study 2",
                                            "shows": list(ANGLES), "coverage_note": "All three camera angles use this model.",
@@ -106,6 +107,17 @@ def create_job(root: Path, pixels=2400):
         plan["views"][code] = {"title": title, "visible_side": title, "master": file, "native_source": file,
                                "pixel_spec": "master-pixels", "origin": "render", "evidence": "documented",
                                "references": ["model"]}
+        if az in (0, 180) and el == 0:
+            # The perpendicular projection of the enclosure is an actual rectangle.
+            with Image.open(root/file) as image:
+                field = Image.new("RGB", image.size, plan["presentation"]["background"])
+                bounds = ImageChops.difference(image, field).getbbox()
+            x, y = (int(pixels*(.5 - half/205)) for half in (70, 47))
+            if not bounds or max(abs(a-b) for a, b in zip(bounds, (x, y, pixels-x, pixels-y))) > 1:
+                raise ValueError(f"Enclosure projection mismatch: {code}")
+            plan["views"][code]["rectangular_subject"] = {
+                "sha256": hashlib.sha256((root/file).read_bytes()).hexdigest(),
+                "edge_observation": f"The four edges at {bounds} match the 140 x 94 mm enclosure projection."}
     path = root/"plan.json"
     path.write_text(json.dumps(plan, indent=2), encoding="utf-8")
     return path

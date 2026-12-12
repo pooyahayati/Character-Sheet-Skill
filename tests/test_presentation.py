@@ -91,12 +91,17 @@ class PresentationTests(unittest.TestCase):
         style["specification_groups"] = [{"basis": "Recorded fixture", "rows": [row]}]
         with self.assertRaisesRegex(ValueError, "Cover all non-pixel"):
             self.prepare()
-        row["fields"] = sorted(set(self.plan["specifications"])-{"master-pixels"})
+        with self.assertRaisesRegex(ValueError, "approved specification"):
+            row["fields"] = sorted(set(self.plan["specifications"])-{"master-pixels"})
+            self.prepare()
+        style["specification_groups"][0]["rows"] = [
+            {"label": k.capitalize(), "fields": [k]} for k in row["fields"]]
+        row = style["specification_groups"][0]["rows"][0]
         style["captions"] = {"hp-pose-relaxed": "Relaxed pose"}
         proof = self.prepare()
         board = ET.parse(next(proof.parent.glob("*.svg")))
         values = board.findall(".//{*}g[@data-panel='specifications']/{*}text")
-        self.assertTrue(any(x.text == row["value"] and int(x.get("font-size")) >= 22 for x in values))
+        self.assertTrue(any(x.text == "Test sitting A" and int(x.get("font-size")) >= 22 for x in values))
         plate = board.find(".//{*}g[@data-view-id='hp-pose-relaxed']")
         self.assertIn("Relaxed pose", [x.text for x in plate.findall("{*}text")])
         row["fields"].append("color")
@@ -139,7 +144,7 @@ class PresentationTests(unittest.TestCase):
         choice = {"status": "approved-proposal", "value": "Illustrative happy expression",
                   "reason": "No matching capture.", "reply": "Simulated approval.", "covers": [key]}
         self.plan["specifications"]["expression-study"] = choice
-        prompt = tool.human_view_prompt(lock, view)
+        prompt = tool.human_view_prompt(self.plan, lock, key)
         sent = self.root/"sent.txt"
         sent.write_text(prompt, encoding="utf-8")
         proof = simulate_release(self.prepare())
@@ -147,6 +152,9 @@ class PresentationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "verbatim"):
             self.prepare()
         sent.write_text(prompt+"\nRevised framing.", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "verbatim"):
+            self.prepare()
+        sent.write_text(prompt+"\n", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "Stale review"):
             tool.pack(self.path, proof, self.root/"export")
         self.plan["variant"] = "second-costume"
@@ -182,8 +190,10 @@ class PresentationTests(unittest.TestCase):
             manifest = archive.read("manifest.json")
             self.assertNotIn(b"private test approval", manifest)
             board = archive.read(next(n for n in archive.namelist() if n.endswith(".svg")))
-            self.assertIn(b"Color Palette", board)
-            self.assertIn(b"#AD3225 / specified color", board)
+            labels = [node.text for node in ET.fromstring(board).findall(".//{*}text")]
+            self.assertIn("Color palette", labels)
+            self.assertIn("#AD3225", labels)
+            self.assertIn("specified color", labels)
         del s["palette"][1]["reply"]
         with self.assertRaisesRegex(ValueError, "source or owner's answer"):
             self.prepare()

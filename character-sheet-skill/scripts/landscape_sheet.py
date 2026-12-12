@@ -16,6 +16,8 @@ ACCENT = "#245D54"
 PAPER = "#FAFBF9"
 LINE = "#BDCAC5"
 FONT = "Arial, Helvetica, sans-serif"
+ORIGINS = {"generated": "AI-generated", "photograph": "Photograph", "video-frame": "Video frame",
+           "render": "Render", "artwork": "Artwork"}
 
 
 @lru_cache(maxsize=32)
@@ -123,6 +125,7 @@ def view_block(svg, plan, items, name, x, y, width, shared_name, images, mixed_e
     label(section, x, y+23, name, 23, bold=True)
     sizes = {tuple(r["pixels"]) for r in items}
     classes = {r["evidence"] for r in items}
+    show_origins = len({v["origin"] for v in plan["views"].values()}) > 1
     metadata = []
     if len(sizes) == 1:
         w, h = next(iter(sizes))
@@ -164,6 +167,8 @@ def view_block(svg, plan, items, name, x, y, width, shared_name, images, mixed_e
                 technical.append(pixels)
             if len(classes) > 1:
                 technical.extend(wrap(row["evidence"], tile-10, 12))
+            if show_origins:
+                technical.extend(wrap(ORIGINS[row["origin"]], tile-10, 12))
             lower = lines_at(group, title, left+3, top+img_h+4, 16, 19, bold=True)
             lower = lines_at(group, technical, left+3, lower+2, 12, 14, color=MUTED)
             max_caption = max(max_caption, lower-top-img_h)
@@ -173,7 +178,12 @@ def view_block(svg, plan, items, name, x, y, width, shared_name, images, mixed_e
 
 def specification_groups(plan, fallback):
     if "specification_groups" in plan["presentation"]:
-        return plan["presentation"]["specification_groups"]
+        # Editorial grouping never drops the identity lock, resolution or approved gray.
+        def fixed(item):
+            name, value, basis = item
+            return {"basis": basis, "rows": [{"label": name, "value": value}]}
+        identity = [fixed(item) for item in fallback[:3]] if plan["route"] == "person" else []
+        return identity + plan["presentation"]["specification_groups"] + [fixed(item) for item in fallback[-2:]]
     grouped = defaultdict(list)
     for name, value, basis in fallback:
         grouped[basis].append({"label": name, "value": value})
@@ -357,9 +367,13 @@ def landscape_board(plan, rows, assets, profile, level, section_order, spec_rows
             evidence = rows[0]["evidence"]
             status = {"observed": "Photographic reference", "documented": "Documented reference",
                       "approved-design": "Approved design", "approved-estimate": "Illustrative reconstruction"}[evidence]
-            if evidence == "approved-estimate" and all(r["origin"] == "generated" for r in rows):
-                status = "AI reconstruction"
             subtitle += "  /  " + status
+        if len({r["origin"] for r in rows}) == 1:
+            origin = rows[0]["origin"]
+            if origin == "generated" and all(r["evidence"] == "approved-estimate" for r in rows):
+                subtitle = profile + "  /  AI reconstruction (illustrative)"
+            elif origin != "photograph" or mixed_evidence:
+                subtitle += "  /  " + ORIGINS[origin]
         label(svg, pad, y+18, subtitle, 19, color=MUTED)
         label(svg, width-pad, y+18, f"{plan['subject']}  /  {plan['variant']}", 17, color=MUTED, anchor="end")
         box(svg, pad, y+31, inner, 2, INK)

@@ -14,7 +14,9 @@ Convert working exports to sRGB with color management before sampling the gray o
 
 For native artwork, a scan of a flat work, or a macro entirely filled by the subject, preserve the original pixels at 1:1 on a gray surround. Agree the total output pixels and native content pixels separately. Do not frame a whole scene on gray and call it a studio capture. An image with clear transparent background must be flattened on the agreed gray for the delivered master.
 
-For a genuinely tight crop with narrow gaps, register at least three clean, distributed `background_points` on the visible studio field, with at least two away from the image corners. Compare those points with the source at native scale. This preserves the agreed framing. A colored scene visible between hair, limbs or fittings still needs correction even if several sampled points pass.
+For a tight crop, mark three or more clean `background_points` away from the subject. Every supplied patch must pass. If a detail has only one visible strip of gray, distribute the points along it, including the middle. The verifier checks the strip against interior samples. Never invent empty areas by widening a crop. A colored scene visible between hair, limbs or fittings still needs correction even if several sampled points pass.
+
+The verifier looks inside a gray frame across all routes. For a genuine rectangular nonhuman subject that fails this test, inspect all four edges against the source. Only if the rectangle is the subject itself, record `rectangular_subject` on that view with the exact master file's `sha256` and an `edge_observation` describing the verified boundary. Never use this for a framed scene. Changing the file invalidates the observation. This exception leaves outer gray checks and both inspections in force.
 
 ## Organize by production use
 

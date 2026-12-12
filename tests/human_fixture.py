@@ -39,7 +39,7 @@ def create_human_job(root, profile="portrait", level="Standard", activities=None
             "title": "Human Sheet Workflow Test", "intended_use": "Internal packaging test",
             "likeness_basis": "Simulated working record. The colored targets contain no person's likeness.",
             "scope_source": "Simulated owner agreed to these codes, sizes and omissions.",
-            "level": level, "level_reply": f"Simulated owner selects {level}.", "activities": activities,
+            "level": level, "level_reply": level, "level_subject": "human-fixture", "activities": activities,
             "references": {"brief": "Fictional test brief"}, "photo_checks": {}, "specifications": specs,
             "identity_lock": "identity.json", "presentation": presentation(), "approved_views": list(catalog), "views": {}}
     lock = {"subject": plan["subject"], "variant": plan["variant"], "appearance_id": "test-sitting-a",
@@ -50,7 +50,7 @@ def create_human_job(root, profile="portrait", level="Standard", activities=None
         rel = f"captures/{code}.png"
         target = Image.new("RGB", (pixels, pixels), "#D6D6D6")
         pen = ImageDraw.Draw(target)
-        pen.rectangle((pixels//4+i, pixels//4, 3*pixels//4, 3*pixels//4), fill=(18, 30, 55+i))
+        pen.rounded_rectangle((pixels//4+i, pixels//4, 3*pixels//4, 3*pixels//4), radius=6, fill=(18, 30, 55+i))
         pen.text((5, 6), str(i), fill="black")
         target.save(root/rel)
         ref = f"capture-{i}"
@@ -61,6 +61,11 @@ def create_human_job(root, profile="portrait", level="Standard", activities=None
         plan["views"][code] = {"title": row["title"], "visible_side": row["title"], "origin": "photograph",
                                "evidence": "observed", "references": [ref], "master": rel,
                                "native_source": rel, "pixel_spec": "master-pixels"}
+        if tool.view_role(profile, row) == "appearance detail":
+            spec = "look-" + code
+            specs[spec] = {"status": "documented", "value": row["title"], "reference": ref, "region": "Marker"}
+            plan.setdefault("appearance_details", {})[code] = dict(
+                action="include", reference=ref, region="Marker", title=row["title"], specification=spec)
     path = root / "plan.json"
     path.write_bytes(tool.encoded(plan))
     return path
@@ -72,7 +77,8 @@ def simulate_release(review_path):
         for stage, fields in tool.PASSES.items():
             entry[stage] = {field: f"Simulated {field} inspection of {code}" for field in fields}
             entry[stage]["status"] = "pass"
-    record["owner"] = {"snapshot": record["snapshot"], "approval_reply": "Simulated approval of this proof.",
-                       "delivery_reply": "Simulated request to deliver the approved package."}
+    record["owner"] = {"snapshot": record["snapshot"], "approval_status": "approved",
+                       "delivery_status": "requested", "approval_reply": "I approve this proof.",
+                       "delivery_reply": "Send the final package."}
     review_path.write_bytes(tool.encoded(record))
     return review_path
